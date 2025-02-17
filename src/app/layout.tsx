@@ -2,6 +2,7 @@ import type {Metadata} from "next";
 import "../styles/globals.css";
 import {Roboto_Condensed} from 'next/font/google';
 import {AntdRegistry} from '@ant-design/nextjs-registry';
+import {ConfigProvider} from 'antd';
 
 const robotoCondensed = Roboto_Condensed({
     subsets: ['latin'],
@@ -9,7 +10,7 @@ const robotoCondensed = Roboto_Condensed({
 
 export const metadata: Metadata = {
     title: "AcaLink",
-    description: "Connects you directly with professors\n",
+    description: "Connects you directly with professors",
 };
 
 export default function RootLayout({
@@ -19,9 +20,18 @@ export default function RootLayout({
 }>) {
     return (
         <html lang="en">
-            <body className={robotoCondensed.className}>
-                <AntdRegistry>{children}</AntdRegistry>
-            </body>
+        <body className={robotoCondensed.className}>
+        <AntdRegistry>
+            <ConfigProvider
+                theme={{
+                    token: {
+                        fontFamily: robotoCondensed.style.fontFamily,
+                    },
+                }}>
+                {children}
+            </ConfigProvider>
+        </AntdRegistry>
+        </body>
         </html>
-    );
+);
 }

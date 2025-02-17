@@ -1,4 +1,4 @@
-
+import Navbar from "@/components/home/Navbar";
 
 export default function RootLayout({
   children,
@@ -6,6 +6,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div>{children}</div>
+    <div>
+      <Navbar/>
+      {children}
+    </div>
   );
 }
