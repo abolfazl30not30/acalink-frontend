@@ -5,6 +5,7 @@ import {MenuOutlined} from '@ant-design/icons';
 import Link from "next/link";
 import {AiOutlineHome} from "react-icons/ai";
 import { AiOutlineSearch } from "react-icons/ai";
+import { MdOutlineTextSnippet } from "react-icons/md";
 import {usePathname} from 'next/navigation'
 
 const Navbar: React.FC = () => {
@@ -39,7 +40,7 @@ const Navbar: React.FC = () => {
                 <Link
                     href="/cv-guide"
                     className={`flex gap-2 items-center py-2  ${pathname === '/cv-guide' ? 'text-brandBlue border-b border-brandBlue' : 'text-brandGray-darkest'}`}>
-                    <AiOutlineHome/>
+                    <MdOutlineTextSnippet/>
                     <span>CV guide</span>
                 </Link>
             </div>
@@ -94,7 +95,7 @@ const Navbar: React.FC = () => {
                         href="/cv-guide"
                         onClick={toggleDrawer}
                         className={`flex gap-2 items-center py-2  ${pathname === '/cv-guide' ? 'text-brandBlue border-b border-brandBlue' : 'text-brandGray-darkest'}`}>
-                        <AiOutlineHome/>
+                        <MdOutlineTextSnippet/>
                         <span>CV guide</span>
                     </Link>
                 </div>

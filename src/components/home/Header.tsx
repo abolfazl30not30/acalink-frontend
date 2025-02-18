@@ -1,7 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { Input, Button } from 'antd';
-import { SearchOutlined } from '@ant-design/icons';
+
 
 const Header: React.FC = () => {
 
@@ -42,6 +42,7 @@ const Header: React.FC = () => {
                             <h2 className="mt-3 text-2xl text-brandDarkGray-light">actively seeking students like you.</h2>
                         </div>
                     </div>
+
                     <div className="flex justify-center">
                         <div className="mt-10 flex w-full ">
                             <Input
@@ -75,7 +76,6 @@ const Header: React.FC = () => {
                         />
                     </div>
                 </div>
-
             </div>
         </header>
     );
