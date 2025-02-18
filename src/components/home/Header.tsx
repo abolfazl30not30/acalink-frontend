@@ -6,16 +6,17 @@ import { Input, Button } from 'antd';
 const Header: React.FC = () => {
 
     return (
-        <header className="flex justify-center item-center p-16 md:p-20 bg-mainBackground">
+        <header className="flex justify-center item-center p-9 md:p-20 bg-mainBackground">
             <div className="grid grid-cols-1 md:grid-cols-2">
                 <div className="">
                     <div className="text-center md:text-left">
                         <h2 className="text-3xl font-medium text-brandDarkGray-darkest">Looking for a fully funded position? </h2>
                         <h3 className="mt-5 text-2xl text-brandDarkGray-light ">Master’s, PhD, Postdoc</h3>
                     </div>
+
                     <div className="mt-10 md:pl-10 flex flex-col justify-center">
                         <div className="flex justify-center md:justify-start">
-                            <div className="block md:hidden mx-10 w-18 transform -scale-x-100   ">
+                            <div className="block md:hidden mx-5 md:mx-10 w-10 md:w-18 transform -scale-x-100">
                                 <Image
                                     src="/Image/arrow.svg"
                                     alt="arrow svg image"
@@ -27,7 +28,7 @@ const Header: React.FC = () => {
                             <div>
                                 <span className="pb-3 font-bold text-4xl text-brandBlue-darkest border-b-[0.15rem] border-brandOrange-darkest">AcaLink</span>
                             </div>
-                            <div className="mx-10 w-18">
+                            <div className="mx-5 md:mx-10 w-10 md:w-18">
                                 <Image
                                     src="/Image/arrow.svg"
                                     alt="arrow svg image"
@@ -37,7 +38,7 @@ const Header: React.FC = () => {
                                 />
                             </div>
                         </div>
-                        <div className="md:pl-8 mt-3 text-center md:text-left">
+                        <div className="md:pl-8 mt-7 md:mt-5 text-center md:text-left">
                             <h1 className="text-3xl font-medium text-brandDarkGray-darkest">connects you directly with professors</h1>
                             <h2 className="mt-3 text-2xl text-brandDarkGray-light">actively seeking students like you.</h2>
                         </div>
