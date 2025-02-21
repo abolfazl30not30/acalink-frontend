@@ -1,13 +1,26 @@
-import React from 'react';
+"use client"
+import React, {useState} from 'react';
 import Image from 'next/image';
-import { Input, Button } from 'antd';
-
+import SearchInputBox from "@/components/home/SearchInputBox";
+import {Button, Modal} from "antd";
 
 const Header: React.FC = () => {
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
+    const showModal = () => {
+        setIsModalOpen(true);
+    };
+
+    const handleOk = () => {
+        setIsModalOpen(false);
+    };
+
+    const handleCancel = () => {
+        setIsModalOpen(false);
+    };
     return (
         <header className="flex justify-center item-center p-9 md:p-20 bg-mainBackground">
-            <div className="grid grid-cols-1 md:grid-cols-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 md:gap-10">
                 <div className="">
                     <div className="text-center md:text-left">
                         <h2 className="text-3xl font-medium text-brandDarkGray-darkest">Looking for a fully funded position? </h2>
@@ -43,27 +56,8 @@ const Header: React.FC = () => {
                             <h2 className="mt-3 text-2xl text-brandDarkGray-light">actively seeking students like you.</h2>
                         </div>
                     </div>
-
-                    <div className="flex justify-center">
-                        <div className="mt-10 flex w-full ">
-                            <Input
-                                size="large"
-                                placeholder="Field of study, skill, or keyword"
-                                className="!rounded-r-none !border-none !p-3"
-                            />
-                            <Input
-                                size="large"
-                                placeholder="Country"
-                                className="!rounded-none !border-none  "
-                            />
-                            <Button
-                                size="large"
-                                type="primary"
-                                className="!rounded-l-none "
-                            >
-                                Search
-                            </Button>
-                        </div>
+                    <div className="mt-10 flex justify-center">
+                        <SearchInputBox/>
                     </div>
                 </div>
                 <div>
@@ -78,7 +72,9 @@ const Header: React.FC = () => {
                     </div>
                 </div>
             </div>
+
         </header>
+
     );
 };
 

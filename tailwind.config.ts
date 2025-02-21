@@ -29,6 +29,7 @@ const config: Config = {
           light: '#C7C7CC',
           lighter: '#E5E5EA',
           lightest: '#F7F2FA',
+          placeholder:"#00000040"
         },
         brandDarkGray: {
           darkest: '#626F84',

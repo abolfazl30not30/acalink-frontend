@@ -6,9 +6,8 @@ import { MdOutlineMail } from "react-icons/md";
 
 const Footer: React.FC = () => {
     return (
-        <footer className="w-full  bg-white text-gray-700">
-            <div className="px-10 py-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 ">
-
+        <footer className="flex justify-center w-full bg-white text-gray-700 px-10 md:px-28">
+            <div className="place-content-center py-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5 ">
                 <div className="col-span-full md:col-span-1 mb-6 md:mb-0">
                     <h2 className="text-brandBlack-dark font-semibold text-2xl mb-2">AceLink</h2>
                     <p className="text-sm leading-relaxed text-brandGray-darkest ">
@@ -19,7 +18,7 @@ const Footer: React.FC = () => {
                     </p>
                 </div>
 
-                <div className="grid grid-flow-col grid-rows-4 sm:grid-rows-3  ">
+                <div className="py-3 md:col-span-2 gap-2 md:gap-0 md:place-content-evenly grid grid-flow-col grid-rows-4 sm:grid-rows-3">
                     <Link href="/">
                         <span className="block text-brandGray-darkest hover:text-brandBlue">Home</span>
                     </Link>
@@ -48,7 +47,7 @@ const Footer: React.FC = () => {
                     </Link>
                 </div>
                 {/* Social Icons */}
-                <div className="mt-4 md:mt-0 sm:flex flex-col justify-center items-center">
+                <div className="py-3 mt-4 md:mt-0 sm:flex flex-col  items-end">
                     <div className="grid md:grid-cols-3 grid-cols-4 gap-10 sm:gap-7 text-brandBlue">
                         <a
                             href="#"
