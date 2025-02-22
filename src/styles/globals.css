@@ -8,6 +8,26 @@
     border-left: 1.5px solid #00000040 !important;
     border-radius: 0 !important;
 }
+/* For Firefox */
+.scrollbar-custom {
+    scrollbar-width: thin;
+    scrollbar-color: #cecece #f1f1f1;
+}
+
+/* For Chrome, Edge, and Safari */
+.scrollbar-custom::-webkit-scrollbar {
+    width: 8px;
+}
+
+.scrollbar-custom::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.scrollbar-custom::-webkit-scrollbar-thumb {
+    background-color: #a6a6a6;
+    border-radius: 10px;
+    border: 3px solid #f1f1f1;
+}
 
 @media only screen and (max-width: 640px){
     .custom-select-wrapper .ant-select-selector {
