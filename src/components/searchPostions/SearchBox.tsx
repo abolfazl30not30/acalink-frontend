@@ -1,10 +1,11 @@
 import React from 'react';
 import SearchInputBox from "@/components/home/SearchInputBox";
+import ProgramDropdown from "@/components/searchPostions/filterDropdown/ProgramDropdown";
 
 const SearchBox: React.FC = () => {
 
     return (
-        <section className="bg-brandBlue-light py-10 flex flex-col items-center justify-center">
+        <section className="px-4 bg-brandBlue-light pt-10 pb-8 flex flex-col items-center justify-center">
             <div>
                 <span className="pb-3 font-bold text-4xl text-brandBlue-darkest border-b-[0.15rem] border-brandOrange-darkest">AcaLink</span>
             </div>
@@ -15,6 +16,12 @@ const SearchBox: React.FC = () => {
             </div>
             <div className="mt-5 w-full md:w-1/2">
                 <SearchInputBox/>
+            </div>
+            <div className="mt-6 flex gap-3 ">
+                <ProgramDropdown/>
+                <ProgramDropdown/>
+                <ProgramDropdown/>
+                <ProgramDropdown/>
             </div>
         </section>
     );

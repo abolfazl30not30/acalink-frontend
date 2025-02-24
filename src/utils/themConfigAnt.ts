@@ -12,6 +12,7 @@ const theme: ThemeConfig = {
         colorPrimary: '#0875A4',
     },
     components:{
+
         Pagination: {
             itemBg:"#F7FAFD"
         },
