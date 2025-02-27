@@ -6,6 +6,9 @@ export default function RootLayout({
 }>) {
   return (
     <div>
+      <div className="bg-brandBlue-darkest text-white flex justify-center items-center py-8">
+        <h2 className="text-2xl font-[500]">CV Guide</h2>
+      </div>
       {children}
     </div>
   );

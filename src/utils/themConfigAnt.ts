@@ -11,6 +11,12 @@ const theme: ThemeConfig = {
         fontFamily: robotoCondensed.style.fontFamily,
         colorPrimary: '#0875A4',
     },
+    components:{
+
+        Pagination: {
+            itemBg:"#F7FAFD"
+        },
+    },
 };
 
 export default theme;

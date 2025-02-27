@@ -42,7 +42,7 @@ const Footer: React.FC = () => {
                     <Link href="/">
                         <span className="block text-brandGray-darkest hover:text-brandBlue">Contact us</span>
                     </Link>
-                    <Link href="/">
+                    <Link href="/about-us">
                         <span className="block text-brandGray-darkest hover:text-brandBlue">About us</span>
                     </Link>
                 </div>
