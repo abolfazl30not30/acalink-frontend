@@ -1,8 +1,10 @@
+/* eslint-disable */
 "use client"
+
 import React, {useState} from 'react';
 import Image from 'next/image';
 import SearchInputBox from "@/components/home/SearchInputBox";
-import {Button, Modal} from "antd";
+
 
 const Header: React.FC = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);

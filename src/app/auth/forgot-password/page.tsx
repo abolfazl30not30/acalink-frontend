@@ -7,7 +7,7 @@ import OTPCodeFP from "@/components/auth/forgotPassword/OTPCodeFP";
 import {IoArrowBack, IoClose} from "react-icons/io5";
 import Link from "next/link";
 
-export default function auth() {
+export default function ForgotPassword() {
     const [step,setStep] = useState<'email' | 'code'>('email');
 
     return (
@@ -44,7 +44,7 @@ export default function auth() {
                     step === "email" ? (
                         <SendEmailFP  step={step} setStep={setStep}/>
                     ) : (
-                        <OTPCodeFP  step={step} setStep={setStep}/>
+                        <OTPCodeFP/>
                     )
                 }
             </div>

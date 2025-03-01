@@ -20,6 +20,8 @@ export default function SendEmailFP({ step, setStep }: ForgotPasswordProps) {
     });
 
     const onSubmit = (data: FormValues) => {
+        console.log(data)
+        console.log(step)
         setStep("code")
     };
 

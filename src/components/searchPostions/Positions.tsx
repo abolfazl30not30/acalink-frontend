@@ -3,8 +3,8 @@ import PositionBox from "@/components/searchPostions/PostitionBox";
 import PositionDetails from "@/components/searchPostions/PositionDetails";
 import { Pagination } from 'antd';
 import SortDropdown from "@/components/searchPostions/filterDropdown/SortDropdown";
-const Positions: React.FC = () => {
 
+const Positions: React.FC = () => {
     return (
         <section className="pt-6 pb-12 w-full bg-mainBackground flex  justify-center">
             <div className="p-5 md:p-0 mt-5 flex flex-col md:flex-row w-full md:w-3/4  gap-5">
@@ -26,7 +26,7 @@ const Positions: React.FC = () => {
                         <Pagination defaultCurrent={1} total={100}   showSizeChanger={false} align="center" />;
                         <div className="pl-6 text-brandGray font-light">
                             <p>
-                                Positions labeled as 'funded' may offer full
+                                Positions labeled as &apos;funded&apos; may offer full
                                 or partial funding, but this does not guarantee
                                 funding. Funding details should be confirmed
                                 with the professor.

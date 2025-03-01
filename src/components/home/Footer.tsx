@@ -1,6 +1,6 @@
 import React from 'react'
 import Link from 'next/link'
-import {FaEnvelope, FaInstagram, FaLinkedinIn, FaTelegramPlane , FaWhatsapp,} from 'react-icons/fa'
+import {FaInstagram, FaLinkedinIn, FaTelegramPlane , FaWhatsapp,} from 'react-icons/fa'
 import { FaXTwitter } from "react-icons/fa6";
 import { MdOutlineMail } from "react-icons/md";
 

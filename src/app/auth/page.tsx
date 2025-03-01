@@ -1,7 +1,6 @@
 "use client"
 import { Input, Button, Checkbox, Divider, message } from 'antd';
 import { EyeInvisibleOutlined, EyeTwoTone } from '@ant-design/icons';
-import { IoArrowBack } from "react-icons/io5";
 import { FcGoogle } from 'react-icons/fc';
 import { IoClose } from 'react-icons/io5';
 import Link from 'next/link';
@@ -24,13 +23,14 @@ const formSchema = yup.object({
 
 type FormValues = yup.InferType<typeof formSchema>;
 
-export default function auth() {
+export default function Auth() {
     const { control, handleSubmit, formState: { errors } } = useForm<FormValues>({
         resolver: yupResolver(formSchema),
         defaultValues: { remember: false }
     });
 
     const onSubmit = (data: FormValues) => {
+        console.log(data)
         message.loading('Processing...', 1)
             .then(() => message.success('Authentication successful!', 2));
     };

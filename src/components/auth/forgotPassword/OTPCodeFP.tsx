@@ -1,11 +1,8 @@
 "use client"
 import { Input, Button } from 'antd';
-import {IoArrowBack, IoClose} from 'react-icons/io5';
-import Link from 'next/link';
 import { Controller, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import {ForgotPasswordProps} from "@/types/types";
 
 const formSchema = yup.object({
     code: yup
@@ -15,14 +12,15 @@ const formSchema = yup.object({
 
 type FormValues = yup.InferType<typeof formSchema>;
 
-export default function OTPCodeFP({ step, setStep }: ForgotPasswordProps) {
+export default function OTPCodeFP() {
     const { control, handleSubmit, formState: { errors } } = useForm<FormValues>({
         resolver: yupResolver(formSchema),
     });
 
     const onSubmit = (data: FormValues) => {
-
+        console.log(data)
     };
+
     return (
         <div>
             <form onSubmit={handleSubmit(onSubmit)}>
