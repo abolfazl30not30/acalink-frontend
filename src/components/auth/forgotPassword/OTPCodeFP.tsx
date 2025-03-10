@@ -1,8 +1,9 @@
 "use client"
-import { Input, Button } from 'antd';
-import { Controller, useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
+import {Button, Input} from 'antd';
+import {Controller, useForm} from 'react-hook-form';
+import {yupResolver} from '@hookform/resolvers/yup';
 import * as yup from 'yup';
+import {useEffect, useState} from "react";
 
 const formSchema = yup.object({
     code: yup
@@ -13,7 +14,23 @@ const formSchema = yup.object({
 type FormValues = yup.InferType<typeof formSchema>;
 
 export default function OTPCodeFP() {
-    const { control, handleSubmit, formState: { errors } } = useForm<FormValues>({
+
+    const [timer, setTimer] = useState(120);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setTimer((prev) => (prev > 0 ? prev - 1 : 0));
+        }, 1000);
+        return () => clearInterval(interval);
+    }, []);
+
+    const formatTime = (seconds: number) => {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins}:${secs.toString().padStart(2, '0')}`;
+    };
+
+    const {control, handleSubmit, formState: {errors}} = useForm<FormValues>({
         resolver: yupResolver(formSchema),
     });
 
@@ -21,6 +38,9 @@ export default function OTPCodeFP() {
         console.log(data)
     };
 
+    const handleResendCode = () =>{
+        setTimer(120)
+    }
     return (
         <div>
             <form onSubmit={handleSubmit(onSubmit)}>
@@ -30,7 +50,7 @@ export default function OTPCodeFP() {
                         <Controller
                             name="code"
                             control={control}
-                            render={({ field }) => (
+                            render={({field}) => (
                                 <Input
                                     {...field}
                                     size="large"
@@ -43,6 +63,21 @@ export default function OTPCodeFP() {
                         {errors.code && (
                             <p className="text-red-500 text-[0.8rem] mt-1">{errors.code.message}</p>
                         )}
+                        <div className="mt-3 flex justify-between items-center">
+                            <Button
+                                type="link"
+                                disabled={timer > 0}
+                                className={`!text-[1rem] ${timer === 0 ? '!text-brandBlue-darkest' : '!text-brandGray'} hover:!text-brandBlue-dark`}
+                                onClick={handleResendCode}
+                            >
+                                Resend Code
+                            </Button>
+                            <div>
+                            <span className="text-brandBlue p-3">
+                                {`${formatTime(timer)}`}
+                            </span>
+                            </div>
+                        </div>
                     </div>
 
                     <Button

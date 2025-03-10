@@ -3,10 +3,10 @@ import React, {useState} from 'react';
 import {Button, Drawer} from 'antd';
 import {MenuOutlined} from '@ant-design/icons';
 import Link from "next/link";
-import {AiOutlineHome} from "react-icons/ai";
-import { AiOutlineSearch } from "react-icons/ai";
-import { MdOutlineTextSnippet } from "react-icons/md";
+import {AiOutlineHome, AiOutlineSearch} from "react-icons/ai";
+import {MdOutlineTextSnippet} from "react-icons/md";
 import {usePathname} from 'next/navigation'
+import ProfileDropdown from "@/components/panel/navbarDropdown/ProfileDropdown";
 
 const Navbar: React.FC = () => {
     const pathname = usePathname()
@@ -17,7 +17,7 @@ const Navbar: React.FC = () => {
     };
 
     return (
-        <nav className="flex items-center justify-between bg-white shadow px-5 md:px-20 py-5">
+        <nav className="flex items-center justify-between bg-white shadow px-5 md:px-20 h-16">
             <div className="logo-brand">
                 <Link href="/" className="text-3xl font-semibold text-brandBlue hover:text-brandBlue">
                     AcaLink
@@ -34,7 +34,7 @@ const Navbar: React.FC = () => {
                 <Link
                     href="/search-positions"
                     className={`flex gap-2 items-center py-2  ${pathname === '/search-positions' ? 'text-brandBlue border-b border-brandBlue' : 'text-brandGray-darkest'}`}>
-                    <AiOutlineSearch />
+                    <AiOutlineSearch/>
                     <span>Search positions</span>
                 </Link>
                 <Link
@@ -45,24 +45,34 @@ const Navbar: React.FC = () => {
                 </Link>
             </div>
 
-            <div className="flex space-x-6">
-                <Link href="/auth"
-                      className="px-3 py-1 text-[0.9rem] rounded-lg text-white hover:text-white bg-brandBlue-darkest hover:bg-brandBlue-hover ">
-                    Sign In / Sign Up
-                </Link>
+            <div className="h-full">
+                {
+                    true ? (
+                        <div className="h-full flex space-x-6">
+                            <ProfileDropdown/>
+                        </div>
+                    ) : (
+                        <div className="flex space-x-6">
+                            <Link href="/auth"
+                                  className="px-3 py-1 text-[0.9rem] rounded-lg text-white hover:text-white bg-brandBlue-darkest hover:bg-brandBlue-hover ">
+                                Sign In / Sign Up
+                            </Link>
 
-                <Link href="/"
-                      className="hidden sm:block px-3 py-1 text-[0.9rem] rounded-lg text-brandBlue-darkest hover:text-white hover:bg-brandBlue-hover">
-                    For professors
-                </Link>
+                            <Link href="/"
+                                  className="hidden sm:block px-3 py-1 text-[0.9rem] rounded-lg text-brandBlue-darkest hover:text-white hover:bg-brandBlue-hover">
+                                For professors
+                            </Link>
 
-                <div className="md:hidden">
-                    <Button
-                        type="text"
-                        icon={<MenuOutlined style={{fontSize: '18px'}}/>}
-                        onClick={toggleDrawer}
-                    />
-                </div>
+                            <div className="md:hidden">
+                                <Button
+                                    type="text"
+                                    icon={<MenuOutlined style={{fontSize: '18px'}}/>}
+                                    onClick={toggleDrawer}
+                                />
+                            </div>
+                        </div>
+                    )
+                }
             </div>
 
             {/* Drawer for mobile menu */}

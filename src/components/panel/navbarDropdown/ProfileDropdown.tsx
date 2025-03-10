@@ -1,0 +1,112 @@
+import React from "react";
+import { Dropdown } from 'antd';
+import type { MenuProps } from 'antd';
+import {
+    FaUser,
+    FaRegBookmark,
+    FaHistory,
+    FaRegSun,
+    FaSignOutAlt,
+} from 'react-icons/fa';
+import { IoArrowForwardOutline } from "react-icons/io5";
+import { IoMdHelpCircleOutline } from "react-icons/io";
+import { MdWorkOutline } from 'react-icons/md';
+import {IoMdPerson} from "react-icons/io";
+import { Avatar } from 'antd';
+import Link from 'next/link'
+const ProfileDropdown = () => {
+    const items: MenuProps['items'] = [
+        {
+            key: '1',
+            label: (
+                <Link href="panel/profile" className="flex items-center gap-2 text-gray-700">
+                    <Avatar
+                        size="small"
+                    style={{
+                        backgroundColor: '#1890ff',
+                        cursor: 'pointer',
+                    }}
+                    icon={<FaUser className="text-white" />}
+                    className="hover:bg-brandBlue/90 transition-colors"
+                />Ali Mohammmadi</Link>
+            ),
+        },
+        {
+            key: '2',
+            label: (
+                <Link href="panel/profile" className="flex items-center gap-2 !text-brandDarkGray"><FaUser />Profile</Link>
+            ),
+        },
+        {
+            key: '3',
+            label: (
+                <Link href="/" className="flex items-center gap-2 !text-brandDarkGray"><MdWorkOutline/>Recommended positions</Link>
+            ),
+        },
+        {
+            key: '4',
+            label: (
+                <Link href="/" className="flex items-center gap-2 !text-brandDarkGray"><FaRegBookmark/>Saved positions</Link>
+            ),
+        },
+        {
+            key: '5',
+            label: (
+                <Link href="/" className="flex items-center gap-2 !text-brandDarkGray"><FaHistory />Application history</Link>
+            ),
+        },
+        {
+            key: '6',
+            label: (
+                <Link href="/" className="flex items-center gap-2 !text-brandDarkGray"><FaRegSun/>Settings</Link>
+            ),
+        },
+        {
+            key: '7',
+            label: (
+                <Link href="/" className="flex items-center gap-2 !text-brandDarkGray"><IoMdHelpCircleOutline />Help</Link>
+            ),
+        },
+        {
+            key: '8',
+            label: (
+                <Link href="/" className="flex items-center gap-2 !text-brandBlue"><IoArrowForwardOutline />Visit AcaLink for professors</Link>
+            ),
+        },
+        {
+            type: 'divider',
+        },
+        {
+            key: '9',
+            label: (
+                <Link href="/" className="flex items-center gap-2 !text-brandDarkGray"><FaSignOutAlt />Sign out</Link>
+            ),
+        },
+    ];
+
+    return (
+        <Dropdown
+            menu={{ items }}
+            trigger={['click']}
+            overlayClassName="w-64 rounded-lg shadow-lg"
+            placement="bottomRight" arrow
+        >
+            <button onClick={(e) => e.preventDefault()} className="px-2 !h-full text-brandGray text-2xl hover:text-brandBlue hover:bg-[#F4F8FB]">
+                <IoMdPerson/>
+            </button>
+            {/*<a onClick={(e) => e.preventDefault()}>*/}
+            {/*    <IoMdPerson/>*/}
+            {/*    <Avatar*/}
+            {/*        style={{*/}
+            {/*            backgroundColor: '#1890ff',*/}
+            {/*            cursor: 'pointer',*/}
+            {/*        }}*/}
+            {/*        icon={<FaUser className="text-white" />}*/}
+            {/*        className="hover:bg-brandBlue/90 transition-colors"*/}
+            {/*    />*/}
+            {/*</a>*/}
+        </Dropdown>
+    );
+};
+
+export default ProfileDropdown;

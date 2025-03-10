@@ -8,7 +8,6 @@ import { Controller, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 
-
 const formSchema = yup.object({
     email: yup
         .string()
@@ -148,7 +147,7 @@ export default function Auth() {
             <p className="text-center text-brandDarkGray text-sm mt-5">
                 If you are a professor{'  '}
                 <Link
-                    href="/auth/professor"
+                    href="/auth"
                     className="text-brandBlue hover:text-brandBlue-darkest"
                 >
                     please sign up here
