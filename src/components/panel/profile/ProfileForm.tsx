@@ -1,10 +1,12 @@
 "use client"
-import React from "react";
-import { Form, Input, Select, Checkbox, Upload, Button, Avatar } from 'antd';
-import { Controller, useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
+import React, {useEffect, useState} from "react";
+import {Avatar, Button, Checkbox, Form, Input, Select, Upload} from 'antd';
+import {Controller, useForm} from 'react-hook-form';
+import {yupResolver} from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import { UploadOutlined, UserOutlined, CameraOutlined } from '@ant-design/icons';
+import { UploadOutlined} from '@ant-design/icons';
+import { IoAddOutline } from "react-icons/io5";
+
 
 const schema = yup.object().shape({
     email: yup.string().email().required(),
@@ -21,10 +23,20 @@ const schema = yup.object().shape({
     skills: yup.array().min(2).max(4).optional(),
 });
 
+
+
 const ProfileForm = () => {
-    const { control, handleSubmit, formState: { errors } } = useForm({
+    const {control, handleSubmit, formState: {errors}} = useForm({
         resolver: yupResolver(schema),
     });
+
+    const [countries, setCountries] = useState([]);
+    useEffect(() => {
+        fetch('/data/countries.json')
+            .then((res) => res.json())
+            .then((data) => setCountries(data))
+            .catch((error) => console.error('Error fetching countries:', error));
+    }, []);
 
     const onSubmit = (data) => console.log(data);
 
@@ -34,8 +46,8 @@ const ProfileForm = () => {
             onFinish={handleSubmit(onSubmit)}
             className="mx-auto"
         >
-            {/* Profile Image Upload */}
-            <div className="flex mb-8 gap-10">
+
+            <div className="flex flex-col md:flex-row items-center  mb-8 gap-10">
                 <Upload
                     name="avatar"
                     listType="picture-circle"
@@ -44,26 +56,26 @@ const ProfileForm = () => {
                 >
                     <Avatar
                         size={100}
-                        icon={<UserOutlined />}
-                        className="bg-brandBlue/10 border-2 border-brandBlue"
-                    />
-                    <div className="absolute bottom-0 right-0 bg-brandBlue p-2 rounded-full">
-                        <CameraOutlined className="text-white" />
-                    </div>
+                        className="!bg-[#0000000A] border-2 border-brandBlue">
+                        <div className="flex text-brandGray-darkest flex-col justify-center items-center">
+                            <IoAddOutline />
+                            <span className='text-sm'>Profile Photo</span>
+                        </div>
+                    </Avatar>
+
                 </Upload>
                 <div className="flex items-center">
                     <h3 className="text-brandBlue text-xl">fatemeh.behzadppoor79@gmail.com</h3>
                 </div>
             </div>
 
-            {/* Info Section */}
             <div className="mb-6">
                 <h3 className="text-brandBlack text-lg mb-4">Info</h3>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Controller
                         name="firstName"
                         control={control}
-                        render={({ field, fieldState: { error } }) => (
+                        render={({field, fieldState: {error}}) => (
                             <Form.Item
                                 validateStatus={error ? "error" : ""}
                                 help={error?.message}
@@ -81,7 +93,7 @@ const ProfileForm = () => {
                     <Controller
                         name="lastName"
                         control={control}
-                        render={({ field, fieldState: { error } }) => (
+                        render={({field, fieldState: {error}}) => (
                             <Form.Item
                                 validateStatus={error ? "error" : ""}
                                 help={error?.message}
@@ -98,23 +110,24 @@ const ProfileForm = () => {
                     />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Controller
                         name="country"
                         control={control}
-                        render={({ field, fieldState: { error } }) => (
+                        render={({field, fieldState: {error}}) => (
                             <Form.Item
                                 validateStatus={error ? "error" : ""}
                                 help={error?.message}
                             >
                                 <Select
                                     {...field}
+                                    showSearch
                                     size="large"
                                     variant="filled"
                                     placeholder="Country"
                                     className="bg-gray-50"
+                                    options={countries}
                                 >
-                                    <Select.Option value="usa">USA</Select.Option>
                                 </Select>
                             </Form.Item>
                         )}
@@ -122,7 +135,7 @@ const ProfileForm = () => {
                     <Controller
                         name="gender"
                         control={control}
-                        render={({ field, fieldState: { error } }) => (
+                        render={({field, fieldState: {error}}) => (
                             <Form.Item
                                 validateStatus={error ? "error" : ""}
                                 help={error?.message}
@@ -143,14 +156,13 @@ const ProfileForm = () => {
                 </div>
             </div>
 
-            {/* Education Section */}
             <div className="mb-6">
                 <h3 className="text-brandBlack text-lg mb-4">Highest level of education</h3>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Controller
                         name="degree"
                         control={control}
-                        render={({ field, fieldState: { error } }) => (
+                        render={({field, fieldState: {error}}) => (
                             <Form.Item
                                 validateStatus={error ? "error" : ""}
                                 help={error?.message}
@@ -160,9 +172,14 @@ const ProfileForm = () => {
                                     size="large"
                                     variant="filled"
                                     placeholder="Degree"
-                                    className="bg-gray-50"
                                 >
-                                    <Select.Option value="bsc">Bachelor's</Select.Option>
+                                    <Select.Option value=""></Select.Option>
+                                    <Select.Option value="associate">Associate's</Select.Option>
+                                    <Select.Option value="bachelor">Bachelor's</Select.Option>
+                                    <Select.Option value="master">Master's</Select.Option>
+                                    <Select.Option value="phd">Doctorate</Select.Option>
+                                    <Select.Option value="diploma">Diploma</Select.Option>
+                                    <Select.Option value="certificate">Certificate</Select.Option>
                                 </Select>
                             </Form.Item>
                         )}
@@ -170,7 +187,7 @@ const ProfileForm = () => {
                     <Controller
                         name="university"
                         control={control}
-                        render={({ field, fieldState: { error } }) => (
+                        render={({field, fieldState: {error}}) => (
                             <Form.Item
                                 validateStatus={error ? "error" : ""}
                                 help={error?.message}
@@ -180,60 +197,61 @@ const ProfileForm = () => {
                                     size="large"
                                     variant="filled"
                                     placeholder="University"
-                                    className="bg-gray-50"
                                 />
                             </Form.Item>
                         )}
                     />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Controller
                         name="department"
                         control={control}
-                        render={({ field, fieldState: { error } }) => (
+                        render={({field, fieldState: {error}}) => (
                             <Form.Item
                                 validateStatus={error ? "error" : ""}
                                 help={error?.message}
                             >
-                                <Input
+                                <Select
                                     {...field}
                                     size="large"
                                     variant="filled"
                                     placeholder="Department"
-                                    className="bg-gray-50"
-                                />
+                                >
+                                    <Select.Option value=""></Select.Option>
+                                    <Select.Option value="Computer">Faculty of Computer</Select.Option>
+                                </Select>
                             </Form.Item>
                         )}
                     />
                     <Controller
                         name="major"
                         control={control}
-                        render={({ field, fieldState: { error } }) => (
+                        render={({field, fieldState: {error}}) => (
                             <Form.Item
                                 validateStatus={error ? "error" : ""}
                                 help={error?.message}
                             >
-                                <Input
+                                <Select
                                     {...field}
                                     size="large"
                                     variant="filled"
                                     placeholder="Major"
-                                    className="bg-gray-50"
-                                />
+                                >
+                                    <Select.Option value="ce">Computer engineering</Select.Option>
+                                </Select>
                             </Form.Item>
                         )}
                     />
                 </div>
             </div>
 
-            {/* Application Section */}
             <div className="mb-6">
                 <h3 className="text-brandBlack text-lg mb-4">Intend to apply for</h3>
                 <Controller
                     name="applyFor"
                     control={control}
-                    render={({ field }) => (
+                    render={({field}) => (
                         <Checkbox.Group {...field} className="grid grid-cols-2 gap-4">
                             {['Bachelor’s', 'Master’s', 'Doctorate', 'Postdoc', 'Other'].map((option) => (
                                 <Checkbox
@@ -249,42 +267,48 @@ const ProfileForm = () => {
                 />
             </div>
 
-            {/* CV Upload */}
             <div className="mb-6">
                 <h3 className="text-brandBlack text-lg mb-4">CV</h3>
-                <Controller
-                    name="cv"
-                    control={control}
-                    render={({ field, fieldState: { error } }) => (
-                        <Form.Item
-                            validateStatus={error ? "error" : ""}
-                            help={error?.message}
-                        >
-                            <Upload
-                                {...field}
-                                beforeUpload={() => false}
-                                accept=".doc,.docx,.pdf"
-                                maxCount={1}
+                <div className='flex gap-3'>
+                    <Controller
+                        name="cv"
+                        control={control}
+                        render={({field, fieldState: {error}}) => (
+                            <Form.Item
+                                validateStatus={error ? "error" : ""}
+                                help={error?.message}
                             >
-                                <Button
-                                    icon={<UploadOutlined />}
-                                    className="bg-brandBlue text-white hover:bg-brandBlue/90"
+                                <Upload
+                                    {...field}
+                                    beforeUpload={() => false}
+                                    accept=".doc,.docx,.pdf"
+                                    maxCount={1}
                                 >
-                                    Upload (DOC, DOCX, PDF, 2MB)
-                                </Button>
-                            </Upload>
-                        </Form.Item>
-                    )}
-                />
+                                    <Button
+                                        color="primary" variant="outlined"
+                                        icon={<UploadOutlined/>}
+                                    >
+                                        Upload
+                                    </Button>
+                                </Upload>
+                            </Form.Item>
+                        )}
+                    />
+                    <span className="mt-1 text-brandGray">
+                        DOC, DOCX, PDF (2MB)
+                    </span>
+                </div>
             </div>
 
-            {/* Skills Section */}
             <div className="mb-6">
-                <h3 className="text-lg text-brandBlack mb-4">Skills & Interests</h3>
+                <div className='flex gap-3 '>
+                    <h3 className="text-lg text-brandBlack mb-4">Skills & Interests</h3>
+                    <span className="mt-1 text-brandGray" >(Min:2, Max:4)</span>
+                </div>
                 <Controller
                     name="skills"
                     control={control}
-                    render={({ field, fieldState: { error } }) => (
+                    render={({field, fieldState: {error}}) => (
                         <Form.Item
                             validateStatus={error ? "error" : ""}
                             help={error?.message}
@@ -299,7 +323,7 @@ const ProfileForm = () => {
                                         {skill}
                                     </Checkbox>
                                 ))}
-                                <Button type="dashed" className="w-max mt-2">
+                                <Button color="primary" variant="dashed"  className="w-max mt-2">
                                     + Add skill
                                 </Button>
                             </Checkbox.Group>
@@ -310,7 +334,7 @@ const ProfileForm = () => {
 
             <Button
                 htmlType="submit"
-                className="bg-brandBlue text-white hover:bg-brandBlue/90 w-full"
+                className="!bg-brandBlue !text-white !px-10"
                 size="large"
             >
                 Save

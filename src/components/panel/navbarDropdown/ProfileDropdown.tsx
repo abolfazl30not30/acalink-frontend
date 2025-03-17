@@ -34,7 +34,7 @@ const ProfileDropdown = () => {
         {
             key: '2',
             label: (
-                <Link href="panel/profile" className="flex items-center gap-2 !text-brandDarkGray"><FaUser />Profile</Link>
+                <Link href="/panel/profile" className="flex items-center gap-2 !text-brandDarkGray"><FaUser />Profile</Link>
             ),
         },
         {
@@ -52,7 +52,7 @@ const ProfileDropdown = () => {
         {
             key: '5',
             label: (
-                <Link href="/" className="flex items-center gap-2 !text-brandDarkGray"><FaHistory />Application history</Link>
+                <Link href="/panel/applications-history" className="flex items-center gap-2 !text-brandDarkGray"><FaHistory />Application history</Link>
             ),
         },
         {

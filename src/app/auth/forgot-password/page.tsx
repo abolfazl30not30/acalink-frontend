@@ -63,6 +63,7 @@ export default function ForgotPassword() {
                     <span>Continue with Google</span>
                 </Button>
             </div>
+
         </div>
     );
 }
