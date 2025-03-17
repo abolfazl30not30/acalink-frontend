@@ -23,7 +23,7 @@ const schema = yup.object().shape({
     skills: yup.array().min(2).max(4).optional(),
 });
 
-
+type FormValues = yup.InferType<typeof schema>;
 
 const ProfileForm = () => {
     const {control, handleSubmit, formState: {errors}} = useForm({
@@ -38,7 +38,7 @@ const ProfileForm = () => {
             .catch((error) => console.error('Error fetching countries:', error));
     }, []);
 
-    const onSubmit = (data) => console.log(data);
+    const onSubmit = (data: FormValues) => console.log(data);
 
     return (
         <Form

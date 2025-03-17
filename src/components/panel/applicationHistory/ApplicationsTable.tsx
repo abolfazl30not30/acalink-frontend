@@ -2,6 +2,8 @@
 import { Button, Input, Pagination, Table } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
+import { GoDotFill } from "react-icons/go";
+import Link from 'next/link'
 
 interface ApplicationDataType {
     key: string;
@@ -36,7 +38,7 @@ const ApplicationsTable = () => {
             positionTitle: 'Postdoc Position',
             country: 'Germany',
             institution: 'Max Planck Institute',
-            applyStatus: 'In Review',
+            applyStatus: 'Not selected',
             dateApplied: 'Nov 20, 2025',
         },
     ];
@@ -46,44 +48,46 @@ const ApplicationsTable = () => {
             title: 'Position title',
             dataIndex: 'positionTitle',
             key: 'positionTitle',
+            render: (text) => <Link href={"/panel/applications-history"} className="text-brandBlue">{text}</Link>,
         },
         {
             title: 'Country',
             dataIndex: 'country',
             key: 'country',
+            className: 'text-brandGray-darkest',
         },
         {
             title: 'Institution',
             dataIndex: 'institution',
             key: 'institution',
+            className: 'text-brandGray-darkest'
         },
         {
             title: 'Apply status',
             dataIndex: 'applyStatus',
             key: 'applyStatus',
             render: (status) => (
-                <span className={`px-2 py-1 rounded-full text-xs ${
-                    status === 'Application viewed' ? 'bg-blue-100 text-blue-800' :
-                        status === 'Applied' ? 'bg-green-100 text-green-800' :
-                            'bg-gray-100 text-gray-800'
-                }`}>
-          {status}
-        </span>
+                <span className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs ${
+                    status === 'Application viewed' ? 'text-brandGreen' :
+                        status === 'Applied' ? 'text-brandOrange-light' :
+                            'text-brandRed'
+                }`}><GoDotFill />{status}</span>
             ),
         },
         {
             title: 'Date applied',
             dataIndex: 'dateApplied',
             key: 'dateApplied',
+            className: 'text-brandGray-darkest',
             sorter: (a, b) => new Date(a.dateApplied).getTime() - new Date(b.dateApplied).getTime(),
         },
     ];
 
     return (
-        <div className="p-6 bg-white rounded-lg shadow-sm">
+        <div className="">
             {/* Header Section */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
-                <h1 className="text-2xl font-semibold text-gray-800">List of applications</h1>
+                <h1 className="text-xl font-semibold text-brandBlack">List of applications</h1>
 
                 <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
                     <Input
@@ -103,21 +107,10 @@ const ApplicationsTable = () => {
             <Table
                 columns={columns}
                 dataSource={data}
-                pagination={true}
                 scroll={{ x: true }}
                 className="mb-6"
             />
 
-            {/* Pagination */}
-            <div className="flex justify-center">
-                <Pagination
-                    defaultCurrent={1}
-                    total={100}
-                    showSizeChanger={false}
-                    showQuickJumper
-                    className="antd-pagination"
-                />
-            </div>
         </div>
     );
 };

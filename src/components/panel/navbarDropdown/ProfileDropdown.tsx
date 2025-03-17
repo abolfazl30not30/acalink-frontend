@@ -19,7 +19,7 @@ const ProfileDropdown = () => {
         {
             key: '1',
             label: (
-                <Link href="panel/profile" className="flex items-center gap-2 text-gray-700">
+                <Link href="/panel/profile" className="flex items-center gap-2 text-gray-700">
                     <Avatar
                         size="small"
                     style={{
