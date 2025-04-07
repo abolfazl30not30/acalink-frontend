@@ -7,8 +7,10 @@ import {AiOutlineHome, AiOutlineSearch} from "react-icons/ai";
 import {MdOutlineTextSnippet} from "react-icons/md";
 import {usePathname} from 'next/navigation'
 import ProfileDropdown from "@/components/panel/navbarDropdown/ProfileDropdown";
+import NotificationsDropdown from "@/components/panel/navbarDropdown/NotificationsDropdown";
 
 const Navbar: React.FC = () => {
+
     const pathname = usePathname()
     const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -48,7 +50,8 @@ const Navbar: React.FC = () => {
             <div className="h-full">
                 {
                     true ? (
-                        <div className="h-full flex space-x-6">
+                        <div className="h-full flex space-x-4">
+                            <NotificationsDropdown/>
                             <ProfileDropdown/>
                         </div>
                     ) : (
