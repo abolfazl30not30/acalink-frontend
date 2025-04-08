@@ -312,7 +312,6 @@ const ProfileForm = () => {
                         </div>
                     ) : (
                         <div className='flex gap-3'>
-                            <div>
                                 <Controller
                                     name="cv"
                                     control={control}
@@ -338,7 +337,6 @@ const ProfileForm = () => {
                                     )}
                                 />
                                 <span className="mt-1 text-brandGray">DOC, DOCX, PDF (2MB)</span>
-                            </div>
                         </div>
                     )}
                 </div>
