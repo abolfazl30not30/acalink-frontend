@@ -8,7 +8,6 @@ import {UploadOutlined} from '@ant-design/icons';
 import {IoAddOutline} from "react-icons/io5";
 import { FaFileLines } from "react-icons/fa6";
 import { AiOutlineDelete } from "react-icons/ai";
-import { IoCloseOutline } from "react-icons/io5";
 
 const schema = yup.object().shape({
     email: yup.string().email().required(),
@@ -30,9 +29,12 @@ type FormValues = yup.InferType<typeof schema>;
 const initialSkills = ['Skill 1', 'Skill 2', 'Skill 3', 'Skill 4'];
 
 const ProfileForm = () => {
-
-    const {control, handleSubmit, formState: {errors}, setValue, watch} = useForm({
+    const condition = false
+    const {control, handleSubmit,setValue, watch} = useForm<FormValues>({
         resolver: yupResolver(schema),
+        defaultValues: {
+            skills: []
+        }
     });
 
     const skills = watch('skills') || [];
@@ -191,10 +193,9 @@ const ProfileForm = () => {
                                     variant="filled"
                                     placeholder="Degree"
                                 >
-                                    <Select.Option value=""></Select.Option>
-                                    <Select.Option value="associate">Associate's</Select.Option>
-                                    <Select.Option value="bachelor">Bachelor's</Select.Option>
-                                    <Select.Option value="master">Master's</Select.Option>
+                                    <Select.Option value="associate">{'Associate\'s'}</Select.Option>
+                                    <Select.Option value="bachelor">{'Bachelor\'s'}</Select.Option>
+                                    <Select.Option value="master">{'Master\'s'}</Select.Option>
                                     <Select.Option value="phd">Doctorate</Select.Option>
                                     <Select.Option value="diploma">Diploma</Select.Option>
                                     <Select.Option value="certificate">Certificate</Select.Option>
@@ -216,7 +217,6 @@ const ProfileForm = () => {
                                     variant="filled"
                                     placeholder="University"
                                 >
-                                    <Select.Option value=""></Select.Option>
                                     <Select.Option value="associate">Shahid Beheshti University</Select.Option>
                                 </Select>
                             </Form.Item>
@@ -239,7 +239,6 @@ const ProfileForm = () => {
                                     variant="filled"
                                     placeholder="Department"
                                 >
-                                    <Select.Option value=""></Select.Option>
                                     <Select.Option value="Computer">Faculty of Computer</Select.Option>
                                 </Select>
                             </Form.Item>
@@ -291,7 +290,7 @@ const ProfileForm = () => {
             <div className="mb-6">
                 <h3 className="text-brandBlack text-lg mb-4">CV</h3>
                 <div>
-                    {false ? (
+                    {condition ? (
                         <div className="md:w-1/2 w-full border border-brandGray-lighter rounded py-2 px-3">
                             <div className="flex justify-between items-center">
                                 <div className="flex items-center gap-5">
@@ -354,7 +353,7 @@ const ProfileForm = () => {
                     <Controller
                         name="skills"
                         control={control}
-                        render={({field, fieldState: {error}}) => (
+                        render={({fieldState: {error}}) => (
                             <Form.Item
                                 validateStatus={error ? "error" : ""}
                                 help={error?.message}

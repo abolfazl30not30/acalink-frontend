@@ -52,7 +52,7 @@ const NotificationsDropdown = () => {
                            </span>
                         </div>
                         <div className="flex flex-col">
-                            <span className="text-brandDarkGray-light">Great news! A professor thinks you're a great fit. </span>
+                            <span className="text-brandDarkGray-light">{'Great news! A professor thinks you\'re a great fit.'}</span>
                             <a href="#" className='text-brandBlue'>Apply now</a>
                         </div>
                     </div>

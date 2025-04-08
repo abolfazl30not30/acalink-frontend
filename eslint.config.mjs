@@ -29,7 +29,7 @@ export default [
       'eqeqeq': ['error', 'always'],
       'no-eval': 'error',
       'no-alert': 'error',
-      'no-console': 'warn',
+      // 'no-console': 'warn',
     }
   }
 ];

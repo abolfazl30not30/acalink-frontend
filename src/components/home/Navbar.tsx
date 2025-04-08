@@ -13,7 +13,7 @@ const Navbar: React.FC = () => {
 
     const pathname = usePathname()
     const [drawerOpen, setDrawerOpen] = useState(false);
-
+    const condition = true
     const toggleDrawer = () => {
         setDrawerOpen(!drawerOpen);
     };
@@ -49,7 +49,7 @@ const Navbar: React.FC = () => {
 
             <div className="h-full">
                 {
-                    true ? (
+                    condition ? (
                         <div className="h-full flex space-x-4">
                             <NotificationsDropdown/>
                             <ProfileDropdown/>

@@ -1,5 +1,5 @@
 "use client"
-import { Button, Input, Pagination, Table } from 'antd';
+import { Button, Input, Table } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { GoDotFill } from "react-icons/go";
