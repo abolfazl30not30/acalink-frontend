@@ -4,6 +4,7 @@ import {Button, Input,Select} from "antd";
 import { MdSearch } from "react-icons/md"
 import { MdLocationOn } from "react-icons/md";
 const SearchInputBox: React.FC = () => {
+
     const onChange = (value: string) => {
         console.log(`selected ${value}`);
     };

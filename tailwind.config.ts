@@ -21,7 +21,8 @@ const config: Config = {
         brandOrange: {
           darkest: '#F7B167',
           DEFAULT: '#E7BD74',
-          light: '#FFF5E9',
+          light: '#D0A753',
+          lighter:"#FFF5E9"
         },
         brandGray: {
           darkest: '#878787',
