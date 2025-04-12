@@ -7,6 +7,7 @@ import { FaBuilding } from "react-icons/fa6";
 import { MdOutlineAccessTimeFilled } from "react-icons/md";
 import { IoSend } from "react-icons/io5";
 import {Button, Divider} from "antd";
+import MoreDropdownMenuPosition from "@/components/searchPostions/MoreDropdownMenuPosition";
 
 const PositionDetails: React.FC = () => {
 
@@ -18,9 +19,7 @@ const PositionDetails: React.FC = () => {
                     <button className="text-brandGray-darkest text-[2rem]">
                         <IoBookmarkOutline/>
                     </button>
-                    <button className="text-brandGray-darkest text-[2rem]">
-                        <MdOutlineMoreVert />
-                    </button>
+                    <MoreDropdownMenuPosition/>
                 </div>
             </div>
             <div className="flex flex-col gap-5 mt-6">

@@ -22,3 +22,9 @@ export interface MessageDataType {
     starred: boolean;
     read: boolean;
 }
+
+export interface ReportModalProps {
+    isModalOpen: boolean;
+    setIsModalOpen: (value: boolean) => void;
+    onClose?: () => void;
+}
