@@ -58,7 +58,7 @@ const ProfileDropdown = () => {
         {
             key: '6',
             label: (
-                <Link href="/" className="flex items-center gap-2 !text-brandDarkGray"><FaRegSun/>Settings</Link>
+                <Link href="/panel/settings" className="flex items-center gap-2 !text-brandDarkGray"><FaRegSun/>Settings</Link>
             ),
         },
         {

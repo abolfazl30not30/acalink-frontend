@@ -4,7 +4,7 @@ import {Button, Drawer} from 'antd';
 import {MenuOutlined} from '@ant-design/icons';
 import Link from "next/link";
 import {AiOutlineHome, AiOutlineSearch} from "react-icons/ai";
-import {MdOutlineTextSnippet} from "react-icons/md";
+import {MdEmail, MdOutlineTextSnippet} from "react-icons/md";
 import {usePathname} from 'next/navigation'
 import ProfileDropdown from "@/components/panel/navbarDropdown/ProfileDropdown";
 import NotificationsDropdown from "@/components/panel/navbarDropdown/NotificationsDropdown";
@@ -51,6 +51,10 @@ const Navbar: React.FC = () => {
                 {
                     condition ? (
                         <div className="h-full flex space-x-4">
+                            <Link
+                                className={`flex items-center px-2 !h-full  ${pathname === '/panel/messages' ? 'text-brandBlue bg-[#F4F8FB]' : 'text-brandGray hover:text-brandBlue hover:bg-[#F4F8FB]'}`} href="/panel/messages">
+                                <MdEmail className="text-[1.5rem]"/>
+                            </Link>
                             <NotificationsDropdown/>
                             <ProfileDropdown/>
                         </div>

@@ -66,7 +66,6 @@ const ProfileForm = () => {
             onFinish={handleSubmit(onSubmit)}
             className="mx-auto"
         >
-
             <div className="flex flex-col md:flex-row items-center  mb-8 gap-10">
                 <Upload
                     name="avatar"
