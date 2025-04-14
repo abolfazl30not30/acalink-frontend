@@ -1,11 +1,12 @@
 "use client"
 import { Input, Table, Dropdown } from 'antd';
 import { SearchOutlined, DownOutlined } from '@ant-design/icons';
-import type { ColumnsType, MenuProps } from 'antd/es/table';
+import type { ColumnsType } from 'antd/es/table';
+import type { MenuProps } from 'antd';
 import { GoRead } from "react-icons/go";
 import { GoDotFill, GoStar, GoStarFill } from "react-icons/go";
 import { AiOutlineDelete } from "react-icons/ai";
-import {MdOutlineMarkEmailUnread, MdOutlineMoreVert} from "react-icons/md";
+import {MdOutlineMarkEmailUnread} from "react-icons/md";
 import React, { useState } from 'react';
 import MoreDropdownMenu from "@/components/panel/messages/MoreDropdownMenu";
 import {MessageDataType} from "@/types/types";

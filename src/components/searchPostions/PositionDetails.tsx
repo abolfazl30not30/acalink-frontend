@@ -1,6 +1,5 @@
 import React from 'react';
 import { IoBookmarkOutline } from "react-icons/io5";
-import { MdOutlineMoreVert } from "react-icons/md";
 import { MdLocationPin } from "react-icons/md";
 import { MdOutlineApartment } from "react-icons/md";
 import { FaBuilding } from "react-icons/fa6";

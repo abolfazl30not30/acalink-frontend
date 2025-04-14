@@ -5,7 +5,6 @@ import {Controller, useForm} from "react-hook-form";
 import {yupResolver} from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import {FiUpload} from "react-icons/fi";
-import {IoAddOutline} from "react-icons/io5";
 
 const schema = yup.object().shape({
     firstName: yup.string().required("First name is required"),
@@ -16,14 +15,14 @@ const schema = yup.object().shape({
     attachment: yup
         .mixed()
         .test("fileSize", "File must be smaller than 2MB", (value) => {
-            if (value && value[0]) return value[0].size <= 2000000;
+            if (Array.isArray(value) && value.length > 0) {
+                return value[0].size <= 2000000;
+            }
             return true;
         })
         .test("fileType", "Unsupported file format", (value) => {
-            if (value && value[0]) {
-                return ["application/pdf", "image/jpeg", "image/png", "image/jpg"].includes(
-                    value[0].type
-                );
+            if (Array.isArray(value) && value.length > 0) {
+                return ["application/pdf", "image/jpeg", "image/png", "image/jpg"].includes(value[0].type);
             }
             return true;
         }),
@@ -35,7 +34,6 @@ const ContactForm = () => {
     const {
         control,
         handleSubmit,
-        formState: {errors},
         setValue,
     } = useForm<FormValues>({
         resolver: yupResolver(schema),
@@ -55,11 +53,11 @@ const ContactForm = () => {
         <div className="max-w-2xl mx-auto p-6 bg-white rounded-lg shadow-sm">
             <div className="mb-8 text-left">
                 <h2 className="text-2xl text-brandBlue-darkest font-semibold mb-4">
-                    Together, we're building a stronger academic community
+                    {'Together, we\'re building a stronger academic community'}
                 </h2>
                 <p className="text-brandGray text-lg">
-                    We'd love to hear from you! Whether you have questions, feedback, or suggestions,
-                    please leave us a message using the form.
+                    {'We\'d love to hear from you! Whether you have questions, feedback, or suggestions,\n' +
+                        '                    please leave us a message using the form.'}
                 </p>
             </div>
 

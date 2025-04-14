@@ -1,6 +1,6 @@
 import {Dropdown} from "antd";
 import {MdOutlineMoreVert} from "react-icons/md";
-import type { MenuProps } from 'antd/es/table';
+import type { MenuProps } from 'antd';
 import {AiOutlineDelete} from "react-icons/ai";
 import {GoRead} from "react-icons/go";
 

@@ -2,9 +2,8 @@
 import React, {useState} from 'react';
 import {Dropdown} from "antd";
 import {MdFlag, MdOutlineMoreVert} from "react-icons/md";
-import type { MenuProps } from 'antd/es/table';
-import {AiFillDislike, AiOutlineDelete} from "react-icons/ai";
-import {GoRead} from "react-icons/go";
+import type { MenuProps } from 'antd';
+import {AiFillDislike} from "react-icons/ai";
 import {IoMdLink} from "react-icons/io";
 import ReportModal from "@/components/searchPostions/reportModal/ReportModal";
 
