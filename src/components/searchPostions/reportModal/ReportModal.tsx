@@ -22,7 +22,7 @@ const ReportModal = ({ isModalOpen, setIsModalOpen }: ReportModalProps) => {
     const { control, handleSubmit, formState: { errors }, reset } = useForm<FormValues>({
         resolver: yupResolver(schema),
         defaultValues: {
-            reason: "other", // Set "Other" as default
+            reason: "other",
             explanation: "",
         },
     });
@@ -58,7 +58,7 @@ const ReportModal = ({ isModalOpen, setIsModalOpen }: ReportModalProps) => {
                         render={({ field }) => (
                             <Radio.Group
                                 {...field}
-                                className="!flex !flex-col !gap-3 !text-lg"
+                                className="!flex !flex-col !gap-3"
                             >
                                     <Radio className="!text-base !text-brandGray-darkest" value="spam">It’s spam or a scam</Radio>
                                     <Radio className="!text-base !text-brandGray-darkest" value="discriminatory">
@@ -93,8 +93,7 @@ const ReportModal = ({ isModalOpen, setIsModalOpen }: ReportModalProps) => {
                     <Button
                         className="w-full"
                         type="primary"
-                        htmlType="submit"
-                    >
+                        htmlType="submit">
                         Submit
                     </Button>
                 </div>
