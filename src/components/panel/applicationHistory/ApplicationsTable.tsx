@@ -1,18 +1,12 @@
 "use client"
-import { Button, Input, Table } from 'antd';
+import {Input, Table } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { GoDotFill } from "react-icons/go";
 import Link from 'next/link'
+import {ApplicationDataType} from "@/types/types";
 
-interface ApplicationDataType {
-    key: string;
-    positionTitle: string;
-    country: string;
-    institution: string;
-    applyStatus: string;
-    dateApplied: string;
-}
+
 
 const ApplicationsTable = () => {
 
@@ -95,11 +89,6 @@ const ApplicationsTable = () => {
                         prefix={<SearchOutlined className="text-gray-400" />}
                         className="w-full md:w-64"
                     />
-                    <Button
-                        type="primary"
-                    >
-                        Recommended positions
-                    </Button>
                 </div>
             </div>
 

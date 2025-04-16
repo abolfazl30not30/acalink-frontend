@@ -21,6 +21,7 @@ const Positions: React.FC = () => {
                         <PositionBox/>
                         <PositionBox/>
                         <PositionBox/>
+                        <PositionBox/>
                     </div>
                     <div>
                         <Pagination defaultCurrent={1} total={100}   showSizeChanger={false} align="center" />;
