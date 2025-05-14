@@ -55,3 +55,18 @@ export interface UniversityResponse {
     pageSize: number;
     pageNumber: number;
 }
+
+export interface Department {
+    universityDepartmentId: number;
+    name: string;
+}
+
+export interface Major {
+    universityMajorId: number;
+    name: string;
+}
+
+export interface Degree {
+    universityDegreeId: number;
+    name: string;
+}

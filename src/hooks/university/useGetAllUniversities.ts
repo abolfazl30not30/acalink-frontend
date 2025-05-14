@@ -1,13 +1,13 @@
-// src/hooks/university/useGetAllUniversities.ts
 
-import { useInfiniteQuery } from '@tanstack/react-query';
-import { fetchAllUniversities } from '@/api/university/universityService';
-import type { University } from '@/types/university';
+import { useInfiniteQuery  ,type InfiniteData } from '@tanstack/react-query';
+import { fetchAllUniversities} from '@/api/university/universityService';
+import type { University } from '@/types/types';
 
 export function useGetAllUniversities(pageSize = 10) {
-    return useInfiniteQuery<University[], Error>({
+    return useInfiniteQuery<University[], Error,InfiniteData<University[]>,['universities',number],number>({
         queryKey: ['universities', pageSize],
-        queryFn: ({ pageParam = 1 }) => fetchAllUniversities(pageParam, pageSize),
+        initialPageParam: 1,
+        queryFn: ({ pageParam }) => fetchAllUniversities(pageParam, pageSize),
         getNextPageParam: (lastPage, allPages) =>
             lastPage.length > 0 ? allPages.length + 1 : undefined,
     });

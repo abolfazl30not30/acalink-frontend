@@ -6,9 +6,12 @@ import {yupResolver} from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import {UploadOutlined} from '@ant-design/icons';
 import {IoAddOutline} from "react-icons/io5";
-import { FaFileLines } from "react-icons/fa6";
-import { AiOutlineDelete } from "react-icons/ai";
-import { UniversitySelect } from "./UniversitySelect"
+import {FaFileLines} from "react-icons/fa6";
+import {AiOutlineDelete} from "react-icons/ai";
+import {UniversitySelect} from "./UniversitySelect"
+import {DepartmentSelect} from "@/components/panel/profile/DepartmentSelect";
+import {MajorSelect} from "./MajorSelect";
+import {DegreeSelect} from "./DegreeSelect";
 
 const schema = yup.object().shape({
     email: yup.string().email().required(),
@@ -32,12 +35,17 @@ const initialSkills = ['Skill 1', 'Skill 2', 'Skill 3', 'Skill 4'];
 const ProfileForm = () => {
 
     const condition = false
-    const {control, handleSubmit,setValue, watch} = useForm<FormValues>({
+    const {control, handleSubmit, setValue, watch, resetField} = useForm<FormValues>({
         resolver: yupResolver(schema),
         defaultValues: {
             skills: []
         }
     });
+
+    const selectedUniversity = watch("university");
+    useEffect(() => {
+        resetField('department');
+    }, [selectedUniversity, resetField]);
 
     const skills = watch('skills') || [];
     const availableSkills = initialSkills.filter(skill => !skills.includes(skill));
@@ -188,19 +196,13 @@ const ProfileForm = () => {
                                 validateStatus={error ? "error" : ""}
                                 help={error?.message}
                             >
-                                <Select
+                                <DegreeSelect
                                     {...field}
+                                    allowClear
                                     size="large"
                                     variant="filled"
                                     placeholder="Degree"
-                                >
-                                    <Select.Option value="associate">{'Associate\'s'}</Select.Option>
-                                    <Select.Option value="bachelor">{'Bachelor\'s'}</Select.Option>
-                                    <Select.Option value="master">{'Master\'s'}</Select.Option>
-                                    <Select.Option value="phd">Doctorate</Select.Option>
-                                    <Select.Option value="diploma">Diploma</Select.Option>
-                                    <Select.Option value="certificate">Certificate</Select.Option>
-                                </Select>
+                                />
                             </Form.Item>
                         )}
                     />
@@ -213,9 +215,9 @@ const ProfileForm = () => {
                                 help={error?.message}
                             >
                                 <UniversitySelect {...field}
-                                size="large"
-                                variant="filled" placeholder="University"
-                                allowClear/>
+                                                  size="large"
+                                                  variant="filled" placeholder="University"
+                                                  allowClear/>
                             </Form.Item>
                         )}
                     />
@@ -226,18 +228,15 @@ const ProfileForm = () => {
                         name="department"
                         control={control}
                         render={({field, fieldState: {error}}) => (
-                            <Form.Item
-                                validateStatus={error ? "error" : ""}
-                                help={error?.message}
-                            >
-                                <Select
+                            <Form.Item validateStatus={error && "error"} help={error?.message}>
+                                <DepartmentSelect
                                     {...field}
+                                    universityId={selectedUniversity}
+                                    allowClear
                                     size="large"
                                     variant="filled"
                                     placeholder="Department"
-                                >
-                                    <Select.Option value="Computer">Faculty of Computer</Select.Option>
-                                </Select>
+                                />
                             </Form.Item>
                         )}
                     />
@@ -245,18 +244,14 @@ const ProfileForm = () => {
                         name="major"
                         control={control}
                         render={({field, fieldState: {error}}) => (
-                            <Form.Item
-                                validateStatus={error ? "error" : ""}
-                                help={error?.message}
-                            >
-                                <Select
+                            <Form.Item validateStatus={error && "error"} help={error?.message}>
+                                <MajorSelect
                                     {...field}
-                                    size="large"
+                                    allowClear
                                     variant="filled"
+                                    size="large"
                                     placeholder="Major"
-                                >
-                                    <Select.Option value="ce">Computer engineering</Select.Option>
-                                </Select>
+                                />
                             </Form.Item>
                         )}
                     />
@@ -303,37 +298,37 @@ const ProfileForm = () => {
                                     </div>
                                 </div>
                                 <button className="text-brandGray-light text-xl hover:text-brandRed">
-                                    <AiOutlineDelete />
+                                    <AiOutlineDelete/>
                                 </button>
                             </div>
                         </div>
                     ) : (
                         <div className='flex gap-3'>
-                                <Controller
-                                    name="cv"
-                                    control={control}
-                                    render={({field, fieldState: {error}}) => (
-                                        <Form.Item
-                                            validateStatus={error ? "error" : ""}
-                                            help={error?.message}
+                            <Controller
+                                name="cv"
+                                control={control}
+                                render={({field, fieldState: {error}}) => (
+                                    <Form.Item
+                                        validateStatus={error ? "error" : ""}
+                                        help={error?.message}
+                                    >
+                                        <Upload
+                                            {...field}
+                                            beforeUpload={() => false}
+                                            accept=".doc,.docx,.pdf"
+                                            maxCount={1}
                                         >
-                                            <Upload
-                                                {...field}
-                                                beforeUpload={() => false}
-                                                accept=".doc,.docx,.pdf"
-                                                maxCount={1}
+                                            <Button
+                                                color="primary" variant="outlined"
+                                                icon={<UploadOutlined/>}
                                             >
-                                                <Button
-                                                    color="primary" variant="outlined"
-                                                    icon={<UploadOutlined/>}
-                                                >
-                                                    Upload
-                                                </Button>
-                                            </Upload>
-                                        </Form.Item>
-                                    )}
-                                />
-                                <span className="mt-1 text-brandGray">DOC, DOCX, PDF (2MB)</span>
+                                                Upload
+                                            </Button>
+                                        </Upload>
+                                    </Form.Item>
+                                )}
+                            />
+                            <span className="mt-1 text-brandGray">DOC, DOCX, PDF (2MB)</span>
                         </div>
                     )}
                 </div>

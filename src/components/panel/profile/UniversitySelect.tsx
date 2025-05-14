@@ -3,14 +3,13 @@
 import React from 'react';
 import { Select, Spin } from 'antd';
 import {useGetAllUniversities} from "@/hooks";
+import type { SelectProps } from 'antd';
 import {University} from "@/types/types";
 
 const { Option } = Select;
 
-interface UniversitySelectProps {
+export interface UniversitySelectProps extends SelectProps<string> {
     pageSize?: number;
-    value?: string;
-    onChange?: (value: string) => void;
 }
 
 export const UniversitySelect: React.FC<UniversitySelectProps> = ({
@@ -24,7 +23,7 @@ export const UniversitySelect: React.FC<UniversitySelectProps> = ({
         hasNextPage,
     } = useGetAllUniversities(pageSize);
 
-    const options : University[] = data?.pages.flat() ?? [];
+    const options  = (data?.pages.flat() ?? []) as University[];
     const onPopupScroll: React.UIEventHandler<HTMLDivElement> = e => {
         const t = e.currentTarget;
         if (
@@ -39,16 +38,14 @@ export const UniversitySelect: React.FC<UniversitySelectProps> = ({
     return (
         <Select<string>
             showSearch
-            placeholder="Select a university"
+            placeholder="University"
             notFoundContent={isLoading ? <Spin size="small" /> : null}
             loading={isFetchingNextPage}
-            filterOption={(input, opt) =>
-                opt?.children.toString().toLowerCase().includes(input.toLowerCase())
-            }
+            optionFilterProp="children"
             onPopupScroll={onPopupScroll}
             {...props}
         >
-            {options.map(uni => (
+            {options.map((uni) => (
                 <Option key={uni.universityId} value={uni.universityId}>
                     {uni.name}
                 </Option>
