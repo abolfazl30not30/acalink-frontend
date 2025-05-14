@@ -8,6 +8,7 @@ import {UploadOutlined} from '@ant-design/icons';
 import {IoAddOutline} from "react-icons/io5";
 import { FaFileLines } from "react-icons/fa6";
 import { AiOutlineDelete } from "react-icons/ai";
+import { UniversitySelect } from "./UniversitySelect"
 
 const schema = yup.object().shape({
     email: yup.string().email().required(),
@@ -29,6 +30,7 @@ type FormValues = yup.InferType<typeof schema>;
 const initialSkills = ['Skill 1', 'Skill 2', 'Skill 3', 'Skill 4'];
 
 const ProfileForm = () => {
+
     const condition = false
     const {control, handleSubmit,setValue, watch} = useForm<FormValues>({
         resolver: yupResolver(schema),
@@ -210,14 +212,10 @@ const ProfileForm = () => {
                                 validateStatus={error ? "error" : ""}
                                 help={error?.message}
                             >
-                                <Select
-                                    {...field}
-                                    size="large"
-                                    variant="filled"
-                                    placeholder="University"
-                                >
-                                    <Select.Option value="associate">Shahid Beheshti University</Select.Option>
-                                </Select>
+                                <UniversitySelect {...field}
+                                size="large"
+                                variant="filled" placeholder="University"
+                                allowClear/>
                             </Form.Item>
                         )}
                     />

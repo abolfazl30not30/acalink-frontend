@@ -28,3 +28,30 @@ export interface ReportModalProps {
     setIsModalOpen: (value: boolean) => void;
     onClose?: () => void;
 }
+
+// ─── User ────────────────────────────────────────────────────────────────
+export interface User {
+    id: string;
+    name: string;
+    email: string;
+    avatarUrl?: string;
+}
+
+export interface UpdateUserPayload {
+    name?: string;
+    email?: string;
+}
+
+
+// ─── University ────────────────────────────────────────────────────────────────
+export interface University {
+    universityId: string;
+    name: string;
+}
+
+export interface UniversityResponse {
+    data: University[];
+    total: number;
+    pageSize: number;
+    pageNumber: number;
+}

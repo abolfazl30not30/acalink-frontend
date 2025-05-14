@@ -1,12 +1,32 @@
 /* eslint-disable */
 "use client"
 
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import Image from 'next/image';
 import SearchInputBox from "@/components/home/SearchInputBox";
+import axios from "axios";
 
 
 const Header: React.FC = () => {
+    useEffect(() => {
+        const fetchUniversities = async () => {
+            try {
+                const response = await axios.get(
+                    'http://localhost:5000/api/University/GetAll',
+                    { params: { pageNumber: 1, pageSize: 20 } }
+                );
+                // Log the entire response object
+                console.log('Full axios response:', response);
+                // Log just the body
+                console.log('Response data:', response.data);
+            } catch (error) {
+                console.error('Error fetching universities:', error);
+            }
+        };
+
+        fetchUniversities();
+    }, []);
+
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     const showModal = () => {
