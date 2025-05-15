@@ -11,11 +11,11 @@ export function useGetDepartmentsByUniversity(
     pageSize = 10
 ) {
     return useInfiniteQuery<
-        Department[],                              // TQueryFnData
-        Error,                                     // TError
-        InfiniteData<Department[]>,                // TData
-        ['departments', string | undefined, number], // TQueryKey
-        number                                     // TPageParam
+        Department[],
+        Error,
+        InfiniteData<Department[]>,
+        ['departments', string | undefined, number],
+        number
         >({
         queryKey: ['departments', universityId, pageSize],
         enabled: Boolean(universityId),

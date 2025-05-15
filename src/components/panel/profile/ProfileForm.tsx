@@ -1,6 +1,6 @@
 "use client"
 import React, {useEffect, useState} from "react";
-import {Avatar, Button, Checkbox, Form, Input, Select, Tag, Upload} from 'antd';
+import {Avatar, Button, Checkbox, Form, Input, Select, Tag, Upload,Spin} from 'antd';
 import {Controller, useForm} from 'react-hook-form';
 import {yupResolver} from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -12,6 +12,8 @@ import {UniversitySelect} from "./UniversitySelect"
 import {DepartmentSelect} from "@/components/panel/profile/DepartmentSelect";
 import {MajorSelect} from "./MajorSelect";
 import {DegreeSelect} from "./DegreeSelect";
+import { useGetAllSkills } from '@/hooks/skill/useGetAllSkills';
+import {Skill} from "@/types/types";
 
 const schema = yup.object().shape({
     email: yup.string().email().required(),
@@ -29,11 +31,7 @@ const schema = yup.object().shape({
 });
 
 type FormValues = yup.InferType<typeof schema>;
-
-const initialSkills = ['Skill 1', 'Skill 2', 'Skill 3', 'Skill 4'];
-
 const ProfileForm = () => {
-
     const condition = false
     const {control, handleSubmit, setValue, watch, resetField} = useForm<FormValues>({
         resolver: yupResolver(schema),
@@ -47,17 +45,36 @@ const ProfileForm = () => {
         resetField('department');
     }, [selectedUniversity, resetField]);
 
-    const skills = watch('skills') || [];
-    const availableSkills = initialSkills.filter(skill => !skills.includes(skill));
+    const skills = watch('skills') ?? [];
 
-    const handleAddSkill = (skill: string) => {
-        if (skill && skills.length < 4) {
-            setValue('skills', [...skills, skill]);
-        }
+    const {
+        data: skillsData,
+        isLoading: isSkillsLoading,
+        isFetchingNextPage: isSkillsFetchingNext,
+        fetchNextPage: fetchMoreSkills,
+        hasNextPage: hasMoreSkills,
+    } = useGetAllSkills(50);
+    const allSkills = (skillsData?.pages.flat() ?? []) as Skill[];
+    const availableSkills = allSkills.filter(
+        (s) => !skills.includes(String(s.skillId))
+    );
+    const handleAddSkill = (skillId: string) => {
+        if (skillId && skills.length < 4) setValue('skills', [...skills, skillId]);
     };
 
-    const handleRemoveSkill = (removedSkill: string) => {
-        setValue('skills', skills.filter(skill => skill !== removedSkill));
+
+    const handleRemoveSkill = (id: string) =>
+        setValue('skills', skills.filter((s) => s !== id));
+
+    const onSkillPopupScroll: React.UIEventHandler<HTMLDivElement> = (e) => {
+        const t = e.currentTarget;
+        if (
+            t.scrollTop + t.clientHeight >= t.scrollHeight - 50 &&
+            hasMoreSkills &&
+            !isSkillsFetchingNext
+        ) {
+            fetchMoreSkills();
+        }
     };
 
     const [countries, setCountries] = useState([]);
@@ -335,44 +352,54 @@ const ProfileForm = () => {
             </div>
 
             <div className="mb-6">
-                <div className='flex gap-3 '>
+                <div className="flex gap-3">
                     <h3 className="text-lg text-brandBlack mb-4">Skills & Interests</h3>
-                    <span className="mt-1 text-brandGray">(Min:2, Max:4)</span>
+                    <span className="mt-1 text-brandGray">(Min:2,Max:4)</span>
                 </div>
-                <div className="w-full md:w-1/2 ">
+
+                <div className="w-full md:w-1/2">
                     <Controller
                         name="skills"
                         control={control}
-                        render={({fieldState: {error}}) => (
-                            <Form.Item
-                                validateStatus={error ? "error" : ""}
-                                help={error?.message}
-                            >
+                        render={({ fieldState: { error } }) => (
+                            <Form.Item validateStatus={error ? 'error' : ''} help={error?.message}>
                                 <div className="flex flex-col gap-2">
+                                    {/* single‑value “+ Add skill” dropdown */}
                                     <Select
                                         value={null}
-                                        onChange={handleAddSkill}
+                                        placeholder="+ Add skill"
                                         size="large"
                                         variant="filled"
-                                        options={availableSkills.map(skill => ({
-                                            label: skill,
-                                            value: skill
-                                        }))}
-                                        placeholder="+ Add skill"
+                                        optionFilterProp="children"
+                                        onChange={handleAddSkill}
+                                        onPopupScroll={onSkillPopupScroll}
+                                        notFoundContent={isSkillsLoading ? <Spin size="small" /> : null}
+                                        loading={isSkillsFetchingNext}
                                         className="w-48"
-                                        dropdownStyle={{padding: '8px'}}
+                                        dropdownStyle={{ padding: 8 }}
+                                        options={availableSkills.map((s) => ({
+                                            label: s.name,
+                                            value: String(s.skillId),
+                                        }))}
                                     />
+
+                                    {/* chosen skills as blue pills */}
                                     <div className="flex flex-wrap gap-2">
-                                        {skills.map(skill => (
-                                            <Tag
-                                                closable
-                                                key={skill}
-                                                onClose={() => handleRemoveSkill(skill)}
-                                                className="!px-4 !py-2 !rounded-full !bg-white !border-brandBlue-darkest !text-brandBlue-darkest"
-                                            >
-                                                {skill}
-                                            </Tag>
-                                        ))}
+                                        {skills.map((id) => {
+                                            const skill = allSkills.find(
+                                                (s) => String(s.skillId) === id
+                                            );
+                                            return (
+                                                <Tag
+                                                    key={id}
+                                                    closable
+                                                    onClose={() => handleRemoveSkill(id)}
+                                                    className="!px-4 !py-2 !rounded-full !bg-white !border-brandBlue-darkest !text-brandBlue-darkest"
+                                                >
+                                                    {skill?.name ?? id}
+                                                </Tag>
+                                            );
+                                        })}
                                     </div>
                                 </div>
                             </Form.Item>

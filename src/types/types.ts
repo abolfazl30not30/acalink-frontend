@@ -70,3 +70,8 @@ export interface Degree {
     universityDegreeId: number;
     name: string;
 }
+
+export interface Skill {
+    skillId: number;
+    name: string;
+}
