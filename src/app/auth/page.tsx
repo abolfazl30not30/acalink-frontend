@@ -7,6 +7,9 @@ import Link from 'next/link';
 import { Controller, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
+import {useState} from "react";
+import { signIn } from "next-auth/react";
+import {useRouter} from "next/navigation";
 
 const formSchema = yup.object({
     email: yup
@@ -15,7 +18,6 @@ const formSchema = yup.object({
         .required('Email is required'),
     password: yup
         .string()
-        .min(8, 'Password must be at least 8 characters')
         .required('Password is required'),
     remember: yup.boolean().optional()
 });
@@ -23,15 +25,31 @@ const formSchema = yup.object({
 type FormValues = yup.InferType<typeof formSchema>;
 
 export default function Auth() {
+    const [loading, setLoading] = useState(false);
+    const router = useRouter()
     const { control, handleSubmit, formState: { errors } } = useForm<FormValues>({
         resolver: yupResolver(formSchema),
         defaultValues: { remember: false }
     });
 
-    const onSubmit = (data: FormValues) => {
-        console.log(data)
-        message.loading('Processing...', 1)
-            .then(() => message.success('Authentication successful!', 2));
+    const onSubmit = async (data: FormValues) => {
+
+        try {
+            setLoading(true)
+            message.loading({ content: "Processing...", key: "auth" });
+            data
+            const res = await signIn("credentials", {
+                email:data.email,
+                password:data.password,
+                redirect:false
+            });
+            setLoading(false)
+            if (res?.error) throw new Error(res.error);
+            message.success({ content: "Welcome!", key: "auth" });
+            router.replace("/panel/profile");
+        } catch (err: any) {
+            message.error({ content: err.message, key: "auth" });
+        }
     };
 
     return (
@@ -118,6 +136,7 @@ export default function Auth() {
                     </div>
 
                     <Button
+                        loading={loading}
                         htmlType="submit"
                         size="large"
                         type="primary"

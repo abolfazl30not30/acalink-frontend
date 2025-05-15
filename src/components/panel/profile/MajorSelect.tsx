@@ -1,9 +1,12 @@
+// src/components/MajorSelect.tsx
+"use client";
 
-import React from 'react';
-import { Select, Spin } from 'antd';
-import { useGetMajors } from '@/hooks/university/useGetMajors';
-import type { SelectProps } from 'antd';
-import {Major} from "@/types/types";
+import React, { useState } from "react";
+import { Select, Spin } from "antd";
+import { useGetMajors } from "@/hooks/university/useGetMajors";
+import { useDebounce } from "@/hooks/useDebounce";
+import type { SelectProps } from "antd";
+import type { Major } from "@/types/types";
 
 const { Option } = Select;
 
@@ -15,13 +18,16 @@ export const MajorSelect: React.FC<MajorSelectProps> = ({
                                                             pageSize = 10,
                                                             ...props
                                                         }) => {
+    const [searchInput, setSearchInput] = useState("");
+    const searchTerm = useDebounce(searchInput, 400);
+
     const {
         data,
         isLoading,
         isFetchingNextPage,
         fetchNextPage,
         hasNextPage,
-    } = useGetMajors(pageSize);
+    } = useGetMajors(pageSize, searchTerm);
 
     const options = (data?.pages.flat() ?? []) as Major[];
 
@@ -38,13 +44,15 @@ export const MajorSelect: React.FC<MajorSelectProps> = ({
 
     return (
         <Select<string>
+            {...props}
             showSearch
             placeholder="Major"
+            filterOption={false}
+            onSearch={setSearchInput}
             notFoundContent={isLoading ? <Spin size="small" /> : null}
             loading={isFetchingNextPage}
             optionFilterProp="children"
             onPopupScroll={onPopupScroll}
-            {...props}
         >
             {options.map((maj) => (
                 <Option

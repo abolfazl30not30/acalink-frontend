@@ -8,11 +8,14 @@ import {MdEmail, MdOutlineTextSnippet} from "react-icons/md";
 import {usePathname} from 'next/navigation'
 import ProfileDropdown from "@/components/panel/navbarDropdown/ProfileDropdown";
 import NotificationsDropdown from "@/components/panel/navbarDropdown/NotificationsDropdown";
+import { useSession } from "next-auth/react";
 
 const Navbar: React.FC = () => {
 
     const pathname = usePathname()
     const [drawerOpen, setDrawerOpen] = useState(false);
+    const { data: session, status } = useSession();
+
     const condition = true
     const toggleDrawer = () => {
         setDrawerOpen(!drawerOpen);
@@ -49,17 +52,8 @@ const Navbar: React.FC = () => {
 
             <div className="h-full">
                 {
-                    condition ? (
-                        <div className="h-full flex space-x-4">
-                            <Link
-                                className={`flex items-center px-2 !h-full  ${pathname === '/panel/messages' ? 'text-brandBlue bg-[#F4F8FB]' : 'text-brandGray hover:text-brandBlue hover:bg-[#F4F8FB]'}`} href="/panel/messages">
-                                <MdEmail className="text-[1.5rem]"/>
-                            </Link>
-                            <NotificationsDropdown/>
-                            <ProfileDropdown/>
-                        </div>
-                    ) : (
-                        <div className="flex space-x-6">
+                    status === "unauthenticated" ? (
+                        <div className="h-full flex justify-center items-center space-x-6">
                             <Link href="/auth"
                                   className="px-3 py-1 text-[0.9rem] rounded-lg text-white hover:text-white bg-brandBlue-darkest hover:bg-brandBlue-hover ">
                                 Sign In / Sign Up
@@ -77,6 +71,15 @@ const Navbar: React.FC = () => {
                                     onClick={toggleDrawer}
                                 />
                             </div>
+                        </div>
+                    ) : (
+                        <div className="h-full flex space-x-4">
+                            <Link
+                                className={`flex items-center px-2 !h-full  ${pathname === '/panel/messages' ? 'text-brandBlue bg-[#F4F8FB]' : 'text-brandGray hover:text-brandBlue hover:bg-[#F4F8FB]'}`} href="/panel/messages">
+                                <MdEmail className="text-[1.5rem]"/>
+                            </Link>
+                            <NotificationsDropdown/>
+                            <ProfileDropdown/>
                         </div>
                     )
                 }

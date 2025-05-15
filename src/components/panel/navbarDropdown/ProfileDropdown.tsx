@@ -14,7 +14,18 @@ import { MdWorkOutline } from 'react-icons/md';
 import {IoMdPerson} from "react-icons/io";
 import { Avatar } from 'antd';
 import Link from 'next/link'
+import { signOut } from "next-auth/react";
+
 const ProfileDropdown = () => {
+
+    const logout = async () => {
+        signOut({ callbackUrl: "/" });
+        await fetch(`${process.env.NEXT_PUBLIC_BACKEND}/api/Auth/Logout`, {
+            method: "POST",
+        });
+
+    };
+
     const items: MenuProps['items'] = [
         {
             key: '1',
@@ -79,7 +90,7 @@ const ProfileDropdown = () => {
         {
             key: '9',
             label: (
-                <Link href="/" className="flex items-center gap-2 !text-brandDarkGray"><FaSignOutAlt />Sign out</Link>
+                <button onClick={logout} href="/" className="w-full flex items-center gap-2 !text-brandDarkGray"><FaSignOutAlt />Sign out</button>
             ),
         },
     ];

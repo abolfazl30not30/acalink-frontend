@@ -1,10 +1,11 @@
-// src/components/UniversitySelect.tsx
+"use client";
 
-import React from 'react';
-import { Select, Spin } from 'antd';
-import {useGetAllUniversities} from "@/hooks";
-import type { SelectProps } from 'antd';
-import {University} from "@/types/types";
+import React, { useState } from "react";
+import { Select, Spin } from "antd";
+import { useGetAllUniversities } from "@/hooks";       // ← your infinite hook
+import type { SelectProps } from "antd";
+import type { University } from "@/types/types";
+import {useDebounce} from "@/hooks/useDebounce";
 
 const { Option } = Select;
 
@@ -14,17 +15,23 @@ export interface UniversitySelectProps extends SelectProps<string> {
 
 export const UniversitySelect: React.FC<UniversitySelectProps> = ({
                                                                       pageSize = 15,
-                                                                      ...props}) => {
+                                                                      ...props
+                                                                  }) => {
+
+    const [searchInput, setSearchInput] = useState("");
+    const searchTerm = useDebounce(searchInput, 300);
+
     const {
         data,
         isLoading,
         isFetchingNextPage,
         fetchNextPage,
         hasNextPage,
-    } = useGetAllUniversities(pageSize);
+    } = useGetAllUniversities(pageSize, searchTerm);
 
-    const options  = (data?.pages.flat() ?? []) as University[];
-    const onPopupScroll: React.UIEventHandler<HTMLDivElement> = e => {
+    const options = (data?.pages.flat() ?? []) as University[];
+
+    const onPopupScroll: React.UIEventHandler<HTMLDivElement> = (e) => {
         const t = e.currentTarget;
         if (
             t.scrollTop + t.clientHeight >= t.scrollHeight - 50 &&
@@ -39,14 +46,19 @@ export const UniversitySelect: React.FC<UniversitySelectProps> = ({
         <Select<string>
             showSearch
             placeholder="University"
+            {...props}
+            filterOption={false}
+            onSearch={setSearchInput}
+            optionFilterProp="children"
             notFoundContent={isLoading ? <Spin size="small" /> : null}
             loading={isFetchingNextPage}
-            optionFilterProp="children"
             onPopupScroll={onPopupScroll}
-            {...props}
         >
             {options.map((uni) => (
-                <Option key={uni.universityId} value={uni.universityId}>
+                <Option
+                    key={uni.universityId}
+                    value={String(uni.universityId)}
+                >
                     {uni.name}
                 </Option>
             ))}
