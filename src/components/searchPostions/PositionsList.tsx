@@ -1,4 +1,4 @@
-/* eslint-disable */
+
 "use client";
 
 import React from "react";
@@ -8,6 +8,7 @@ import { Pagination, Spin, Empty } from "antd";
 import PositionBox from "@/components/searchPostions/PostitionBox";
 import SortDropdown from "@/components/searchPostions/filterDropdown/SortDropdown";
 import { usePositions } from "@/hooks/positions/usePositions";
+
 
 function read(p: URLSearchParams, k: string, d = "") {
     return p.get(k) ?? d;
@@ -31,7 +32,7 @@ export default function PositionsList() {
     const pageNumber = parseInt(read(sp, "pageNumber", "1"), 10);
     const pageSize   = parseInt(read(sp, "pageSize",   "5"), 10);
 
-    const { data, isLoading } = usePositions(pageNumber, pageSize, filters);
+    const { data , isLoading } = usePositions(pageNumber, pageSize, filters);
 
     /* loading */
     if (isLoading && !data) {
@@ -43,7 +44,7 @@ export default function PositionsList() {
     }
 
     /* empty */
-    if (data && data.positions.length === 0) {
+    if (data && data?.positions?.length === 0) {
         return (
             <div className="py-20">
                 <Empty description="No positions found" />

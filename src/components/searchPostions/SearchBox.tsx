@@ -1,5 +1,5 @@
 "use client"
-import React, {Suspense, useState} from 'react';
+import React, {Suspense} from 'react';
 import ProgramDropdown from "@/components/searchPostions/filterDropdown/ProgramDropdown";
 import DeadlineDropdown from "@/components/searchPostions/filterDropdown/DeadlineDropdown";
 import LocationDropdownDrawer from "@/components/searchPostions/filterDropdown/LocationDropdownDrawer";

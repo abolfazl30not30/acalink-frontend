@@ -2,7 +2,6 @@
 
 import React from "react";
 import { MdBookmarkBorder } from "react-icons/md";
-import { Tag } from "antd";
 import {Position} from "@/types/types";
 
 

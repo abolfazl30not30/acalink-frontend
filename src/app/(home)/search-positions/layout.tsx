@@ -1,12 +1,13 @@
 // app/search-positions/layout.tsx
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import { useParams } from "next/navigation";
 import SearchBox from "@/components/searchPostions/SearchBox";
 import PositionsList from "@/components/searchPostions/PositionsList";
-import { Empty } from "antd";
+import {Empty} from "antd";
 import useMediaQuery from "@/hooks/useMediaQuery/useMediaQuery";
+
 
 export default function SearchPositionsLayout({
                                                   children,
@@ -19,10 +20,8 @@ export default function SearchPositionsLayout({
     const { positionId } = useParams();
 
     return (
-        <div>
-            {/* always show your filters */}
+        <Suspense>
             <SearchBox />
-
             <section className="pt-6 pb-12 w-full bg-mainBackground flex justify-center">
                 {isDesktop ? (
                     // ── DESKTOP: two-column view ─────────────────────
@@ -50,6 +49,6 @@ export default function SearchPositionsLayout({
                     </div>
                 )}
             </section>
-        </div>
+        </Suspense>
     );
 }

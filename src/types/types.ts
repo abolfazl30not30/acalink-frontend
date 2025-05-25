@@ -96,10 +96,15 @@ export interface Position {
     hasFund: boolean;
     professorName: string;
 }
+export interface PaginationInfo {
+    totalPage: number;
+    pageSize: number;
+    pageNumber: number;
+}
 
 export interface PositionsResponse {
     positions: Position[];
-    total: number;
+    pagination: PaginationInfo;
 }
 
 export interface SearchParams {
@@ -111,8 +116,6 @@ export interface SearchParams {
     UniversityDepartmentIds?: string;
     EndDateTime?: string;
     Sort?: "1" | "2" | "3";
-    pageNumber: number;
-    pageSize: number;
 }
 
 

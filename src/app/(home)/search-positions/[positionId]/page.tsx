@@ -2,11 +2,13 @@
 import React from "react";
 import PositionDetails from "@/components/searchPostions/PositionDetails";
 
-type Props = { params: { positionId: string } };
+type PageProps = {
+    params: Promise<{ positionId: string }>;
+};
 
-export default async function PositionDetailPage({ params }: Props) {
-    const { positionId } = params;
-    // fetch from your API
+export default async function PositionDetailPage({ params }: PageProps) {
+    const { positionId } = await params;
+
     const res = await fetch(
         `http://localhost:5000/Get?positionId=${positionId}`,
         { next: { revalidate: 60 } }

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
@@ -18,22 +19,28 @@ import { useGetAllUniversities } from "@/hooks";
 import { useQueryState } from "@/hooks/useQueryState/useQueryState";
 import type { University } from "@/types/types";
 
-const UniversityDropdownDrawer: React.FC<{ pageSize?: number }> = ({ pageSize = 15 }) => {
+const UniversityDropdownDrawer: React.FC<{ pageSize?: number }> = ({
+                                                                       pageSize = 15,
+                                                                   }) => {
+    /* ─── URL param as ONE string "1,5,8" ───────────────────────── */
+    const [univParam, setUnivParam] = useQueryState<string>("UniversityIds");
 
-    const [queryUniv, setQueryUniv] = useQueryState<string[]>("UniversityIds");
+    /* ─── local multi-select state (string[]) ───────────────────── */
+    const [selected, setSelected] = useState<string[]>(
+        univParam ? univParam.split(",").filter(Boolean) : []
+    );
 
-
-    const [selectedUniversities, setSelectedUniversities] = useState<string[]>(queryUniv || []);
-
+    /* URL ➜ local (browser back/forward) */
     useEffect(() => {
-        // Format the selected university IDs for the query string as UniversityIds=1&UniversityIds=2
-        if (selectedUniversities.length) {
-            setQueryUniv(selectedUniversities); // Sync with query parameter
-        } else {
-            setQueryUniv([]); // Reset the query when no universities are selected
-        }
-    }, [selectedUniversities, setQueryUniv]);
+        setSelected(univParam ? univParam.split(",").filter(Boolean) : []);
+    }, [univParam]);
 
+    /* local ➜ URL (runs AFTER render, avoids Router-during-render) */
+    useEffect(() => {
+        setUnivParam(selected.length ? selected.join(",") : null);
+    }, [selected, setUnivParam]);
+
+    /* ─── responsive drawer / popover ───────────────────────────── */
     const [open, setOpen] = useState(false);
     const [isMobile, setIsMobile] = useState(false);
     useEffect(() => {
@@ -43,6 +50,7 @@ const UniversityDropdownDrawer: React.FC<{ pageSize?: number }> = ({ pageSize = 
         return () => window.removeEventListener("resize", resize);
     }, []);
 
+    /* ─── fetch universities with search + infinite scroll ─────── */
     const [input, setInput] = useState("");
     const debounced = useDebounce(input, 300);
 
@@ -56,9 +64,7 @@ const UniversityDropdownDrawer: React.FC<{ pageSize?: number }> = ({ pageSize = 
 
     const universities = (data?.pages.flat() ?? []) as University[];
 
-    /* infinite scroll */
     const listRef = useRef<HTMLDivElement>(null);
-
     useEffect(() => {
         const el = listRef.current;
         if (!el) return;
@@ -67,29 +73,25 @@ const UniversityDropdownDrawer: React.FC<{ pageSize?: number }> = ({ pageSize = 
                 el.scrollTop + el.clientHeight >= el.scrollHeight - 60 &&
                 hasNextPage &&
                 !isFetchingNextPage
-            )
+            ) {
                 fetchNextPage();
+            }
         };
         el.addEventListener("scroll", onScroll);
-        return () => {
-            if (el) el.removeEventListener("scroll", onScroll); // <- guard
-        };
+        return () => el.removeEventListener("scroll", onScroll);
     }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-    const toggle = (id: string) => {
-        const next = selectedUniversities.includes(id)
-            ? selectedUniversities.filter((item) => item !== id)
-            : [...selectedUniversities, id];
-        setSelectedUniversities(next); // Update local state
-    };
+    /* ─── handlers ─────────────────────────────────────────────── */
+    const toggle = (id: string) =>
+        setSelected((prev) =>
+            prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+        );
 
-    const clear = () => {
-        setSelectedUniversities([]); // Clear selection
-    };
+    const clear = () => setSelected([]);
 
     const close = () => setOpen(false);
-    const badgeCount = selectedUniversities.length ? selectedUniversities.length : 0;
 
+    /* ─── dropdown body ────────────────────────────────────────── */
     const menu = (
         <div className="pt-2 min-w-60">
             <Input
@@ -108,7 +110,7 @@ const UniversityDropdownDrawer: React.FC<{ pageSize?: number }> = ({ pageSize = 
                 {universities.map((u) => (
                     <label key={u.universityId} className="flex items-center space-x-2">
                         <Checkbox
-                            checked={selectedUniversities.includes(String(u.universityId))}
+                            checked={selected.includes(String(u.universityId))}
                             onChange={() => toggle(String(u.universityId))}
                         />
                         <span>{u.name}</span>
@@ -132,11 +134,11 @@ const UniversityDropdownDrawer: React.FC<{ pageSize?: number }> = ({ pageSize = 
         </div>
     );
 
-    /* ───── trigger ───── */
+    /* ─── trigger button ───────────────────────────────────────── */
     const Trigger = (
         <Button className="flex items-center !rounded-xl !shadow hover:!shadow-none !text-brandDarkGray !border-none">
             University
-            <Badge count={badgeCount} style={{ backgroundColor: "#56A6C9" }} />
+            <Badge count={selected.length} style={{ backgroundColor: "#56A6C9" }} />
             <IoMdArrowDropdown />
         </Button>
     );

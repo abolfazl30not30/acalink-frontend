@@ -1,7 +1,7 @@
 // src/api/positions/positionService.ts
 import apiClient from "@/lib/apiClient";
 import {
-    Position,
+
     PositionsResponse,
     SearchParams,
 } from "@/types/types";
