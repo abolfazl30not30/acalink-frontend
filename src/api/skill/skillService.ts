@@ -6,7 +6,7 @@ export const fetchAllSkills = async (
     pageSize: number
 ): Promise<Skill[]> => {
     const { data } = await apiClient.get<Skill[]>(
-        '/Skill/GetAll',
+        '/api/Skill/GetAll',
         { params: { pageNumber, pageSize } }
     );
     return data;

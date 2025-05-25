@@ -90,7 +90,7 @@ const ProfileDropdown = () => {
         {
             key: '9',
             label: (
-                <button onClick={logout} href="/" className="w-full flex items-center gap-2 !text-brandDarkGray"><FaSignOutAlt />Sign out</button>
+                <button onClick={logout}  className="w-full flex items-center gap-2 !text-brandDarkGray"><FaSignOutAlt />Sign out</button>
             ),
         },
     ];

@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+html,
+body {
+    overflow-x: hidden;
+}
+
 .custom-select-wrapper .ant-select-selector {
     width: 100% !important;
     border: none !important;
@@ -34,4 +39,13 @@
         border-left: none!important;
         border-radius: 8px !important;
     }
+}
+
+/* only affects elements you explicitly give this class */
+.hide-scrollbar {
+    -ms-overflow-style: none;   /* IE & Edge */
+    scrollbar-width: none;      /* Firefox */
+}
+.hide-scrollbar::-webkit-scrollbar {
+    display: none;              /* Chrome, Safari, Opera */
 }

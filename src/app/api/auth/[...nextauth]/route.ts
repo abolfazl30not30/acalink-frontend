@@ -1,4 +1,4 @@
-import NextAuth from "next-auth";
+import NextAuth, {User} from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 
@@ -9,8 +9,19 @@ const handler = NextAuth({
 
         Credentials({
             name: "Credentials",
-            credentials: { email: "", password: "" },
-            async authorize(creds) {
+            credentials: {
+                email: {
+                    label: "Email",
+                    type: "email",
+                    placeholder: "example@email.com"
+                },
+                password: {
+                    label: "Password",
+                    type: "password"
+                }
+            },
+            async authorize(creds): Promise<User | null> {
+
                 if (!creds?.email || !creds?.password) return null;
 
                 const res = await fetch(`${backend}/api/Auth/Login`, {
@@ -28,7 +39,7 @@ const handler = NextAuth({
                 if (!json.token) return null;
 
                 return {
-                    id: json.userId,                   // <- will become token.sub
+                    id: Number(json.userId),
                     email: json.email,
                     accessToken: json.token,
                 };
@@ -58,13 +69,15 @@ const handler = NextAuth({
     /* ───────────── persist JWT & session ───────────── */
     callbacks: {
         jwt({ token, user }) {
+            // Type-safe property access
             if (user?.accessToken) token.accessToken = user.accessToken;
-            if (user?.id) token.id = user.id;
+            if (user?.id) token.id = Number(user.id);
             return token;
         },
         session({ session, token }) {
-            session.user.id = token.id as number;
-            session.accessToken = token.accessToken as string;
+            // Type-safe session extension
+            if (token.accessToken) session.accessToken = token.accessToken;
+            if (token.id) session.user.id = token.id;
             return session;
         },
     },

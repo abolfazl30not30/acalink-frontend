@@ -3,7 +3,7 @@ import { fetchAllUniversityDepartments } from '@/api';
 import type { Department } from '@/types/types';
 
 export function useGetDepartmentsByUniversity(
-    universityId: string | undefined,
+    universityId: string | undefined | null,
     pageSize = 10,
     search = ''
 ) {
@@ -11,7 +11,7 @@ export function useGetDepartmentsByUniversity(
         Department[],
         Error,
         InfiniteData<Department[]>,
-        ['departments', string | undefined, number, string],
+        ['departments', string | undefined | null, number, string],
         number
         >({
         queryKey: ['departments', universityId, pageSize, search],

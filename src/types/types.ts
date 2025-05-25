@@ -59,6 +59,7 @@ export interface UniversityResponse {
 export interface Department {
     universityDepartmentId: number;
     name: string;
+    universityName:string;
 }
 
 export interface Major {
@@ -75,3 +76,44 @@ export interface Skill {
     skillId: number;
     name: string;
 }
+
+export interface Country {
+    countryId: number;
+    name: string;
+}
+
+// src/types/position.ts   (imported into your barrel if you like)
+export interface Position {
+    positionId: number;
+    title: string;
+    description: string;
+    countryName: string;
+    cityName: string;
+    universityName: string;
+    universityDepartmentName: string;
+    startDateTime: string;
+    endDateTime: string;
+    hasFund: boolean;
+    professorName: string;
+}
+
+export interface PositionsResponse {
+    positions: Position[];
+    total: number;
+}
+
+export interface SearchParams {
+    Text?: string;
+    Programs?: string;
+    HasFund?: string;
+    CountryIds?: string;
+    UniversityIds?: string;
+    UniversityDepartmentIds?: string;
+    EndDateTime?: string;
+    Sort?: "1" | "2" | "3";
+    pageNumber: number;
+    pageSize: number;
+}
+
+
+

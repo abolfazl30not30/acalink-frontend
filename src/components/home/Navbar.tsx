@@ -14,9 +14,8 @@ const Navbar: React.FC = () => {
 
     const pathname = usePathname()
     const [drawerOpen, setDrawerOpen] = useState(false);
-    const { data: session, status } = useSession();
+    const {  status } = useSession();
 
-    const condition = true
     const toggleDrawer = () => {
         setDrawerOpen(!drawerOpen);
     };
@@ -52,7 +51,16 @@ const Navbar: React.FC = () => {
 
             <div className="h-full">
                 {
-                    status === "unauthenticated" ? (
+                    status === "authenticated" ? (
+                        <div className="h-full flex space-x-4">
+                            <Link
+                                className={`flex items-center px-2 !h-full  ${pathname === '/panel/messages' ? 'text-brandBlue bg-[#F4F8FB]' : 'text-brandGray hover:text-brandBlue hover:bg-[#F4F8FB]'}`} href="/panel/messages">
+                                <MdEmail className="text-[1.5rem]"/>
+                            </Link>
+                            <NotificationsDropdown/>
+                            <ProfileDropdown/>
+                        </div>
+                    ) : (
                         <div className="h-full flex justify-center items-center space-x-6">
                             <Link href="/auth"
                                   className="px-3 py-1 text-[0.9rem] rounded-lg text-white hover:text-white bg-brandBlue-darkest hover:bg-brandBlue-hover ">
@@ -71,15 +79,6 @@ const Navbar: React.FC = () => {
                                     onClick={toggleDrawer}
                                 />
                             </div>
-                        </div>
-                    ) : (
-                        <div className="h-full flex space-x-4">
-                            <Link
-                                className={`flex items-center px-2 !h-full  ${pathname === '/panel/messages' ? 'text-brandBlue bg-[#F4F8FB]' : 'text-brandGray hover:text-brandBlue hover:bg-[#F4F8FB]'}`} href="/panel/messages">
-                                <MdEmail className="text-[1.5rem]"/>
-                            </Link>
-                            <NotificationsDropdown/>
-                            <ProfileDropdown/>
                         </div>
                     )
                 }

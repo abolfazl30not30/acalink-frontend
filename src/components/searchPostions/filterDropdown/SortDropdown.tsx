@@ -1,34 +1,54 @@
 /* eslint-disable */
 "use client";
 
-import React, { useState } from "react";
-import { Dropdown, MenuProps, Button } from "antd";
+import React, { useEffect, useState } from "react";
+import { Dropdown, MenuProps } from "antd";
 import { DownOutlined } from "@ant-design/icons";
+import { useQueryState } from "@/hooks/useQueryState/useQueryState";
 
-type SortType = "asc" | "desc" | "alpha";
+/** API expects: 1 = Date posted, 2 = Deadline, 3 = Start date */
+const LABELS: Record<"1" | "2" | "3", string> = {
+    "1": "Date posted",
+    "2": "Deadline",
+    "3": "Start date",
+};
 
-const SortDropdown: React.FC = () => {
-    const [selectedSort, setSelectedSort] = useState<string>("Relevance");
+export default function SortDropdown() {
+    /* keep Sort query param in sync with local state */
+    const [sortQ, setSortQ] = useQueryState<"1" | "2" | "3">("Sort");
+    const [selectedKey, setSelectedKey] = useState<"1" | "2" | "3">(sortQ ?? "1");
 
+    /* reflect external URL changes (e.g., back/forward) */
+    useEffect(() => {
+        if (sortQ && sortQ !== selectedKey) setSelectedKey(sortQ);
+    }, [sortQ]);
+
+    /* menu click handler */
     const handleMenuClick: MenuProps["onClick"] = (e) => {
-        const sortType = e.key as SortType;
-        setSelectedSort(e.domEvent.currentTarget.textContent || "Relevance");
+        const key = e.key as "1" | "2" | "3";
+        setSelectedKey(key);
+        setSortQ(key);          // update ?Sort= in URL
     };
 
     const items: MenuProps["items"] = [
-        { key: "1", label: "Relevance" },
-        { key: "2", label: "Date posted" },
-        { key: "3", label: "Deadline" },
-        { key: "4", label: "Start date" },
+        { key: "1", label: LABELS["1"] },
+        { key: "2", label: LABELS["2"] },
+        { key: "3", label: LABELS["3"] },
     ];
 
     return (
-        <Dropdown menu={{ items,selectable: true, defaultSelectedKeys: ['1'], onClick: handleMenuClick }} trigger={["click"]}>
-            <span className="!text-brandBlue !text-sm !border-none cursor-pointer">
-                Sort By {selectedSort} <DownOutlined className="ml-2" />
-            </span>
+        <Dropdown
+            menu={{
+                items,
+                selectable: true,
+                selectedKeys: [selectedKey],
+                onClick: handleMenuClick,
+            }}
+            trigger={["click"]}
+        >
+      <span className="!text-brandBlue !text-sm cursor-pointer">
+        Sort By {LABELS[selectedKey]} <DownOutlined className="ml-1" />
+      </span>
         </Dropdown>
     );
-};
-
-export default SortDropdown;
+}

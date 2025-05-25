@@ -1,31 +1,13 @@
 /* eslint-disable */
 "use client"
 
-import React, {useEffect, useState} from 'react';
+import React, { useState} from 'react';
 import Image from 'next/image';
 import SearchInputBox from "@/components/home/SearchInputBox";
-import axios from "axios";
-
+import {Suspense} from "react";
+import { Skeleton, Space } from "antd";
 
 const Header: React.FC = () => {
-    useEffect(() => {
-        const fetchUniversities = async () => {
-            try {
-                const response = await axios.get(
-                    'http://localhost:5000/api/University/GetAll',
-                    { params: { pageNumber: 1, pageSize: 20 } }
-                );
-                // Log the entire response object
-                console.log('Full axios response:', response);
-                // Log just the body
-                console.log('Response data:', response.data);
-            } catch (error) {
-                console.error('Error fetching universities:', error);
-            }
-        };
-
-        fetchUniversities();
-    }, []);
 
     const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -79,7 +61,24 @@ const Header: React.FC = () => {
                         </div>
                     </div>
                     <div className="mt-10 flex justify-center">
-                        <SearchInputBox/>
+                        <Suspense
+                            fallback={
+                                <div className="flex flex-col sm:flex-row gap-4 md:gap-0 w-full">
+                                    <Space.Compact className="w-full">
+                                        <Skeleton.Input
+                                            active
+                                            style={{ width: "100%", height: 50 }}
+                                        />
+                                        <Skeleton.Button
+                                            active
+                                            style={{ width: 120, height: 50 }}
+                                        />
+                                    </Space.Compact>
+                                </div>
+                            }
+                        >
+                            <SearchInputBox />
+                        </Suspense>
                     </div>
                 </div>
                 <div>

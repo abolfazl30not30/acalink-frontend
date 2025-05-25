@@ -8,7 +8,7 @@ export const fetchAllUniversities = async (
     pageSize: number,
     search = ''
 ): Promise<University[]> => {
-    const { data } = await apiClient.get<University[]>('/University/GetAll', {
+    const { data } = await apiClient.get<University[]>('/api/University/GetAll', {
         params: { pageNumber, pageSize, search },
     });
     return data;
@@ -21,7 +21,7 @@ export const fetchAllUniversityDepartments = async (
     search = ''
 ): Promise<Department[]> => {
     const { data } = await apiClient.get<Department[]>(
-        '/University/GetDepartments',
+        '/api/University/GetDepartments',
         { params: {
                 universityId: Number(universityId),
                 pageNumber,
@@ -32,19 +32,33 @@ export const fetchAllUniversityDepartments = async (
     return data;
 };
 
-
+export const fetchAllDepartments = async (
+    pageNumber: number,
+    pageSize: number,
+    search = ''
+): Promise<Department[]> => {
+    const { data } = await apiClient.get<Department[]>(
+        '/api/University/GetDepartments',
+        { params: {
+                pageNumber,
+                pageSize,
+                search
+            }}
+    );
+    return data;
+};
 export const fetchAllMajors = async (
     pageNumber: number,
     pageSize: number,
     search = ''
 ): Promise<Major[]> => {
-    const { data } = await apiClient.get<Major[]>('/University/GetMajors', {
+    const { data } = await apiClient.get<Major[]>('/api/University/GetMajors', {
         params: { pageNumber, pageSize, search },
     });
     return data;
 };
 
 export const fetchAllDegrees = async (): Promise<Degree[]> => {
-    const { data } = await apiClient.get<Degree[]>('/University/GetDegrees');
+    const { data } = await apiClient.get<Degree[]>('/api/University/GetDegrees');
     return data;
 };

@@ -1,12 +1,8 @@
-import React from "react";
-import SearchBox from "@/components/searchPostions/SearchBox";
-import Positions from "@/components/searchPostions/Positions";
+// app/search-positions/page.tsx
+// (this is the "index" child of layout; we render nothing
+//  because layout itself shows the list on mobile and
+//  shows <Empty> on desktop when no position is selected)
 
-export default function SearchPosition() {
-    return (
-        <div className="">
-            <SearchBox/>
-            <Positions/>
-        </div>
-    );
+export default function SearchPositionsIndex() {
+    return null;
 }

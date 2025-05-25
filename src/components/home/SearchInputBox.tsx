@@ -1,57 +1,63 @@
-"use client"
-import React, {useEffect, useState} from 'react';
-import {Button, Input,Select} from "antd";
-import { MdSearch } from "react-icons/md"
-import { MdLocationOn } from "react-icons/md";
-const SearchInputBox: React.FC = () => {
+"use client";
 
-    const onChange = (value: string) => {
-        console.log(`selected ${value}`);
-    };
+import React, { useEffect } from "react";
+import { useForm, Controller } from "react-hook-form";
+import { Button, Input } from "antd";
+import { MdSearch } from "react-icons/md";
+import { useRouter, useSearchParams } from "next/navigation";
 
-    const onSearch = (value: string) => {
-        console.log('search:', value);
-    };
-    const [countries, setCountries] = useState([]);
+type FormValues = {
+    keyword: string;
+};
 
+export default function SearchInputBox() {
+    const router = useRouter();
+    const params = useSearchParams();
+    const textParam = params.get("text") ?? "";
+
+    // Initialize the form with whatever is in ?text=
+    const { control, handleSubmit, reset } = useForm<FormValues>({
+        defaultValues: { keyword: textParam },
+    });
+
+    // Keep the form in sync when ?text= changes (Back/Forward or manual edit)
     useEffect(() => {
-        fetch('/data/countries.json')
-            .then((res) => res.json())
-            .then((data) => setCountries(data))
-            .catch((error) => console.error('Error fetching countries:', error));
-    }, []);
+        reset({ keyword: textParam });
+    }, [textParam, reset]);
+
+    const onSubmit = (data: FormValues) => {
+        // navigate, preserving other params if you like
+        router.push(`/search-positions?text=${encodeURIComponent(data.keyword)}`);
+    };
 
     return (
-        <div className="flex flex-col sm:flex-row gap-4 md:gap-0 w-full">
-            <Input
-                size="large"
-                prefix={<MdSearch className="text-brandGray-placeholder text-[1.4rem]"/>}
-                placeholder={"Field of study, skill, or keyword"}
-                className="!h-[50px]  sm:!rounded-r-none !border-none "
+        <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="flex flex-col sm:flex-row gap-4 md:gap-0 w-full">
+            <Controller
+                name="keyword"
+                control={control}
+                render={({ field }) => (
+                    <Input
+                        {...field}
+                        size="large"
+                        prefix={<MdSearch className="text-brandGray-placeholder text-[1.4rem]" />}
+                        placeholder="Field of study, skill, or keyword"
+                        className="!h-[50px] sm:!rounded-r-none !border-none"
+                        allowClear
+                        onPressEnter={() => handleSubmit(onSubmit)()}
+                    />
+                )}
             />
-            <div className="w-full custom-select-wrapper">
-                <Select
-                    placement="bottomLeft"
-                    size="large"
-                    showSearch
-                    prefix={<MdLocationOn className="text-brandGray-placeholder text-[1.3rem]"/>}
-                    placeholder="Country"
-                    optionFilterProp="label"
-                    onChange={onChange}
-                    onSearch={onSearch}
-                    options={countries}
-                    className="!w-full !h-[50px] "
-                />
-            </div>
+
             <Button
+                htmlType="submit"
                 size="large"
                 type="primary"
-                className="sm:!rounded-l-none sm:!h-[50px] "
+                className="sm:!rounded-l-none sm:!h-[50px]"
             >
                 Search
             </Button>
-        </div>
+        </form>
     );
-};
-
-export default SearchInputBox;
+}
