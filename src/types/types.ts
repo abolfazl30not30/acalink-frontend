@@ -143,6 +143,23 @@ export interface ServerProfile {
 export interface EditProfilePayload {
     formData: FormData;
 }
+export enum NotificationType {
+    CompleteProfile     = 0,
+    HotMatch            = 1,
+    ApplicationSent     = 2,
+    RecommendedPosition = 3,
+    ApplicationViewed   = 4,
+}
+
+export interface NotificationItem {
+    notificationId: number;
+    title:          string;
+    description:    string;
+    type:           NotificationType;
+    metadata:       Record<string, unknown> | null;
+    isRead:         boolean;
+    creationDateTime: string;
+}
 
 
 
