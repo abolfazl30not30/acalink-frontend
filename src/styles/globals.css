@@ -2,10 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-html,
-body {
-    overflow-x: hidden;
-}
 
 .custom-select-wrapper .ant-select-selector {
     width: 100% !important;
@@ -48,4 +44,8 @@ body {
 }
 .hide-scrollbar::-webkit-scrollbar {
     display: none;              /* Chrome, Safari, Opera */
+}
+
+.ant-message {
+    z-index: 1300;        /* higher than header / drawer etc. */
 }

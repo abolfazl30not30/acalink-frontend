@@ -1,11 +1,14 @@
-// src/components/MajorSelect.tsx
+/* -----------------------------------------------------------
+   MajorSelect – shows the full label even when value is pre-filled
+   ----------------------------------------------------------- */
 "use client";
 
 import React, { useState } from "react";
 import { Select, Spin } from "antd";
-import { useGetMajors } from "@/hooks/university/useGetMajors";
-import { useDebounce } from "@/hooks/useDebounce";
 import type { SelectProps } from "antd";
+import { useDebounce } from "@/hooks/useDebounce";
+import { useGetMajors } from "@/hooks/university/useGetMajors";
+import { useGetMajorById } from "@/hooks/university/useGetMajorById";
 import type { Major } from "@/types/types";
 
 const { Option } = Select;
@@ -16,10 +19,14 @@ interface MajorSelectProps extends SelectProps<string> {
 
 export const MajorSelect: React.FC<MajorSelectProps> = ({
                                                             pageSize = 10,
-                                                            ...props
+                                                            value,
+                                                            onChange,
+                                                            ...rest
                                                         }) => {
-    const [searchInput, setSearchInput] = useState("");
-    const searchTerm = useDebounce(searchInput, 400);
+
+    const [input, setInput] = useState("");
+    const search = useDebounce(input, 400);
+
 
     const {
         data,
@@ -27,9 +34,18 @@ export const MajorSelect: React.FC<MajorSelectProps> = ({
         isFetchingNextPage,
         fetchNextPage,
         hasNextPage,
-    } = useGetMajors(pageSize, searchTerm);
+    } = useGetMajors(pageSize, search);
 
-    const options = (data?.pages.flat() ?? []) as Major[];
+    const list = (data?.pages.flat() ?? []) as Major[];
+
+    const needSingle =
+        !!value && !list.some((m) => String(m.universityMajorId) === value);
+
+    const deptId = value ?? undefined;
+    const { data: one } = useGetMajorById(deptId, needSingle);
+
+    const options: Major[] = one ? [one, ...list] : list;
+
 
     const onPopupScroll: React.UIEventHandler<HTMLDivElement> = (e) => {
         const t = e.currentTarget;
@@ -44,22 +60,21 @@ export const MajorSelect: React.FC<MajorSelectProps> = ({
 
     return (
         <Select<string>
-            {...props}
+            value={value}
+            onChange={onChange}
             showSearch
             placeholder="Major"
             filterOption={false}
-            onSearch={setSearchInput}
+            onSearch={setInput}
             notFoundContent={isLoading ? <Spin size="small" /> : null}
             loading={isFetchingNextPage}
             optionFilterProp="children"
             onPopupScroll={onPopupScroll}
+            {...rest}
         >
-            {options.map((maj) => (
-                <Option
-                    key={maj.universityMajorId}
-                    value={String(maj.universityMajorId)}
-                >
-                    {maj.name}
+            {options.map((m) => (
+                <Option key={m.universityMajorId} value={String(m.universityMajorId)}>
+                    {m.name}
                 </Option>
             ))}
         </Select>

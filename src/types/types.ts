@@ -118,5 +118,31 @@ export interface SearchParams {
     Sort?: "1" | "2" | "3";
 }
 
+// src/types/profile.ts
+export interface ServerProfile {
+    avatar: string | null;
+    email: string;
+    name: string;
+    family: string;
+    countryId: number;
+    countryName: string;
+    gender: 1 | 2;
+    universityId: number;
+    universityName: string;
+    universityDegree: number;
+    universityDegreeName: string;
+    universityDepartmentId: number;
+    universityDepartmentName: string;
+    universityMajorId: number;
+    universityMajorName: string;
+    intendToApplyForUniversityDegree: number | null;
+    intendToApplyForUniversityDegreeName: string | null;
+    cv: string | null;
+    skills: { id: number; name: string }[];
+}
+export interface EditProfilePayload {
+    formData: FormData;
+}
+
 
 

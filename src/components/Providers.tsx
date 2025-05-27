@@ -7,13 +7,15 @@ import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { ConfigProvider } from "antd";
 import { SessionProvider } from "next-auth/react";
 import theme from "../utils/themConfigAnt";
-
+import { ToastContainer } from "react-toastify";
+import 'react-toastify/dist/ReactToastify.css';
 const queryClient = new QueryClient({
     defaultOptions: {
         queries: {
             retry: 1,
             refetchOnWindowFocus: false,
         },
+
     },
 });
 
@@ -22,7 +24,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <SessionProvider>
             <QueryClientProvider client={queryClient}>
                 <AntdRegistry>
-                    <ConfigProvider theme={theme}>{children}</ConfigProvider>
+                    <ConfigProvider theme={theme}>
+                        {children}
+                        <ToastContainer newestOnTop closeOnClick draggable />
+                    </ConfigProvider>
                 </AntdRegistry>
             </QueryClientProvider>
         </SessionProvider>

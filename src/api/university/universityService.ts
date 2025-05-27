@@ -62,3 +62,33 @@ export const fetchAllDegrees = async (): Promise<Degree[]> => {
     const { data } = await apiClient.get<Degree[]>('/api/University/GetDegrees');
     return data;
 };
+
+export async function getUniversityById(id: string) {
+    const { data } = await apiClient.get<University>("/api/University/Get", {
+        params: { universityId: id },
+    });
+    return data;
+}
+
+export async function getDegreeById(id: string) {
+    const { data } = await apiClient.get<Degree>(
+        "/api/University/GetDegree",
+        { params: { universityDegreeId: id } }
+    );
+    return data;
+}
+
+export async function getDepartmentById(id: string) {
+    const { data } = await apiClient.get<Department>(
+        "/api/University/GetDepartment",
+        { params: { universityDepartmentId: id } }
+    );
+    return data;
+}
+
+export async function getMajorById(id: string) {
+    const { data } = await apiClient.get<Major>("/api/University/GetMajor", {
+        params: { universityMajorId: id },
+    });
+    return data;
+}

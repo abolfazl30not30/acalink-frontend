@@ -12,3 +12,10 @@ export const fetchAllCountries = async (
     });
     return data;
 };
+
+export async function getCountryById(id: string): Promise<Country> {
+    const { data } = await apiClient.get<Country>("/api/Country/Get", {
+        params: { countryId: id },
+    });
+    return data;
+}

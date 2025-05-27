@@ -5,10 +5,9 @@ import React, { useState} from 'react';
 import Image from 'next/image';
 import SearchInputBox from "@/components/home/SearchInputBox";
 import {Suspense} from "react";
-import { Skeleton, Space } from "antd";
+import {Skeleton, Space} from "antd";
 
 const Header: React.FC = () => {
-
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     const showModal = () => {
@@ -93,7 +92,6 @@ const Header: React.FC = () => {
                     </div>
                 </div>
             </div>
-
         </header>
 
     );

@@ -1,19 +1,35 @@
-import axios from 'axios';
+// lib/apiClient.ts ----------------------------------------------
+import axios from "axios";
+import { getSession, signOut } from "next-auth/react";
+import { toastError } from "@/lib/toast";
 
 const apiClient = axios.create({
     baseURL: "http://localhost:5000",
-    headers: { 'Content-Type': 'application/json' },
-    withCredentials: true,
 });
 
-
-apiClient.interceptors.request.use(cfg => {
-    return cfg;
-}, err => Promise.reject(err));
-
-
-apiClient.interceptors.response.use(res => res, error => {
-    return Promise.reject(error);
+apiClient.interceptors.request.use(async (config) => {
+    if (typeof window === "undefined") return config;
+    const session = await getSession();
+    const token   = session?.accessToken as string | undefined;
+    if (token) config.headers.Authorization = `Bearer ${token}`;
+    return config;
 });
+
+apiClient.interceptors.response.use(
+    (res) => res,
+    async (error) => {
+        const { status, data } = error.response ?? {};
+        const msg =
+            data?.message || data?.title || error.message || "Something went wrong";
+
+        if (status === 401 || status === 403) {
+            toastError("Session expired – please sign-in again");
+            await signOut({ callbackUrl: "/auth" });
+        } else {
+            toastError(msg);
+        }
+        return Promise.reject(error);
+    }
+);
 
 export default apiClient;

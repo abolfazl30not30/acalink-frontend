@@ -1,11 +1,13 @@
+
 "use client";
 
 import React, { useState } from "react";
 import { Select, Spin } from "antd";
-import { useGetAllUniversities } from "@/hooks";       // ← your infinite hook
 import type { SelectProps } from "antd";
+import { useDebounce } from "@/hooks/useDebounce";
+import { useGetAllUniversities } from "@/hooks";
+import { useGetUniversityById } from "@/hooks/university/useGetUniversityById";
 import type { University } from "@/types/types";
-import {useDebounce} from "@/hooks/useDebounce";
 
 const { Option } = Select;
 
@@ -15,11 +17,13 @@ export interface UniversitySelectProps extends SelectProps<string> {
 
 export const UniversitySelect: React.FC<UniversitySelectProps> = ({
                                                                       pageSize = 15,
-                                                                      ...props
+                                                                      value,
+                                                                      onChange,
+                                                                      ...rest
                                                                   }) => {
-
-    const [searchInput, setSearchInput] = useState("");
-    const searchTerm = useDebounce(searchInput, 300);
+    /* ─── paged list with search ─── */
+    const [input, setInput] = useState("");
+    const search = useDebounce(input, 300);
 
     const {
         data,
@@ -27,10 +31,20 @@ export const UniversitySelect: React.FC<UniversitySelectProps> = ({
         isFetchingNextPage,
         fetchNextPage,
         hasNextPage,
-    } = useGetAllUniversities(pageSize, searchTerm);
+    } = useGetAllUniversities(pageSize, search);
 
-    const options = (data?.pages.flat() ?? []) as University[];
+    const list = (data?.pages.flat() ?? []) as University[];
 
+    const id = value ?? undefined;
+
+    const { data: oneRec } = useGetUniversityById(
+        id,
+        !!id && !list.some((u) => String(u.universityId) === id)
+    );
+
+    const options: University[] = oneRec ? [oneRec, ...list] : list;
+
+    /* ─── infinite scroll sentinel ─── */
     const onPopupScroll: React.UIEventHandler<HTMLDivElement> = (e) => {
         const t = e.currentTarget;
         if (
@@ -44,22 +58,21 @@ export const UniversitySelect: React.FC<UniversitySelectProps> = ({
 
     return (
         <Select<string>
+            value={value}
+            onChange={onChange}
             showSearch
             placeholder="University"
-            {...props}
             filterOption={false}
-            onSearch={setSearchInput}
+            onSearch={setInput}
             optionFilterProp="children"
             notFoundContent={isLoading ? <Spin size="small" /> : null}
             loading={isFetchingNextPage}
             onPopupScroll={onPopupScroll}
+            {...rest}
         >
-            {options.map((uni) => (
-                <Option
-                    key={uni.universityId}
-                    value={String(uni.universityId)}
-                >
-                    {uni.name}
+            {options.map((u) => (
+                <Option key={u.universityId} value={String(u.universityId)}>
+                    {u.name}
                 </Option>
             ))}
         </Select>
