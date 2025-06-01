@@ -6,11 +6,10 @@ import {EditProfilePayload} from "@/types/types";
 
 export function useUpdateProfile() {
     const qc = useQueryClient();
-
     return useMutation<ServerProfile, Error, EditProfilePayload>({
         mutationFn: editProfile,
-        onSuccess(updated) {
-            qc.setQueryData(["profile"], updated);
+        onSuccess: async () => {
+            await qc.invalidateQueries({ queryKey: ["profile"] });
         },
     });
 }

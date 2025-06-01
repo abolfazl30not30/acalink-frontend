@@ -1,5 +1,5 @@
 "use client"
-import { Input, Button, Checkbox, Divider, message } from 'antd';
+import { Input, Button, Checkbox, Divider } from 'antd';
 import { EyeInvisibleOutlined, EyeTwoTone } from '@ant-design/icons';
 import { FcGoogle } from 'react-icons/fc';
 import { IoClose } from 'react-icons/io5';
@@ -10,6 +10,7 @@ import * as yup from 'yup';
 import {useState} from "react";
 import { signIn } from "next-auth/react";
 import {useRouter} from "next/navigation";
+import {toastError, toastSuccess} from "@/lib/toast";
 
 const formSchema = yup.object({
     email: yup
@@ -36,7 +37,6 @@ export default function Auth() {
 
         try {
             setLoading(true)
-            message.loading({ content: "Processing...", key: "auth" });
             data
             const res = await signIn("credentials", {
                 email:data.email,
@@ -45,10 +45,10 @@ export default function Auth() {
             });
             setLoading(false)
             if (res?.error) throw new Error(res.error);
-            message.success({ content: "Welcome!", key: "auth" });
+            toastSuccess( "Welcome!");
             router.replace("/panel/profile");
         } catch (err: any) {
-            message.error({ content: err.message, key: "auth" });
+            toastError(err.message);
         }
     };
 

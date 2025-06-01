@@ -126,7 +126,7 @@ export interface ServerProfile {
     family: string;
     countryId: number;
     countryName: string;
-    gender: 1 | 2;
+    gender: 0 | 1;
     universityId: number;
     universityName: string;
     universityDegree: number;
@@ -159,6 +159,15 @@ export interface NotificationItem {
     metadata:       Record<string, unknown> | null;
     isRead:         boolean;
     creationDateTime: string;
+}
+
+export interface SettingsDTO {
+    isRecommendedPositionNotificationEnabled: boolean;
+    isRecommendedPositionEmailEnabled:        boolean;
+    isMessagesFromProfessorsNotificationEnabled: boolean;
+    isMessagesFromProfessorsEmailEnabled:        boolean;
+    /** 0 = Public, 1 = Private */
+    profileVisibility: 0 | 1;
 }
 
 

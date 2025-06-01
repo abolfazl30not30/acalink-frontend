@@ -85,7 +85,7 @@ const ProfileForm: React.FC = () => {
             firstName:  profile.name,
             lastName:   profile.family,
             country:    String(profile.countryId),
-            gender:     profile.gender === 1 ? "male" : "female",
+            gender:     profile.gender === 0 ? "male" : "female",
             degree:     String(profile.universityDegree),
             university: String(profile.universityId),
             department: String(profile.universityDepartmentId),
@@ -94,7 +94,7 @@ const ProfileForm: React.FC = () => {
                 ? [String(profile.intendToApplyForUniversityDegree)]
                 : [],
             cv:     undefined,
-            skills: profile.skills.map((s) => String(s.id)),
+            skills: (profile.skills ?? []).map((s) => String(s.id))
         });
         /* eslint-disable-next-line react-hooks/exhaustive-deps */
     }, [profile]);
@@ -181,7 +181,7 @@ const ProfileForm: React.FC = () => {
         fd.append("Name", v.firstName);
         fd.append("Family", v.lastName);
         fd.append("CountryId", v.country);
-        fd.append("Gender", v.gender === "male" ? "1" : "2");
+        fd.append("Gender", v.gender === "male" ? "0" : "1");
         fd.append("UniversityId", v.university);
         fd.append("UniversityDegree", v.degree);
         fd.append("UniversityDepartmentId", v.department);
@@ -198,6 +198,10 @@ const ProfileForm: React.FC = () => {
         try {
             await updateProfile.mutateAsync({ formData: fd });
             toastSuccess("Profile saved")
+            setAvatarFile(null);
+            setAvatarDeleted(false);
+            setCvFile(null);
+            setCvDeleted(false);
         } catch (err) {
             toastError((err as Error)?.message || "Could not save profile, try again.")
         }
