@@ -1,6 +1,3 @@
-/* -----------------------------------------------------------
-   src/components/panel/profile/ProfileForm.jsx
-   ----------------------------------------------------------- */
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -14,50 +11,50 @@ import {
     Tag,
     Upload,
     Spin,
+    Modal,
 } from "antd";
-import {
-    IoAddOutline
-} from "react-icons/io5";
+import { IoAddOutline } from "react-icons/io5";
 import { FaFileLines } from "react-icons/fa6";
 import { AiOutlineDelete } from "react-icons/ai";
 import { UploadOutlined } from "@ant-design/icons";
 import { Controller, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
+import Image from "next/image";
 
 /* custom UI pieces */
-import { CountrySelect }    from "@/components/panel/profile/CountrySelect";
+import { CountrySelect } from "@/components/panel/profile/CountrySelect";
 import { UniversitySelect } from "@/components/panel/profile/UniversitySelect";
 import { DepartmentSelect } from "@/components/panel/profile/DepartmentSelect";
-import { MajorSelect }      from "@/components/panel/profile/MajorSelect";
-import { DegreeSelect }     from "@/components/panel/profile/DegreeSelect";
+import { MajorSelect } from "@/components/panel/profile/MajorSelect";
+import { DegreeSelect } from "@/components/panel/profile/DegreeSelect";
 
 /* skill infinite-search */
-import { useGetAllSkills }  from "@/hooks/skill/useGetAllSkills";
-import type { Skill }       from "@/types/types";
+import { useGetAllSkills } from "@/hooks/skill/useGetAllSkills";
+import type { Skill } from "@/types/types";
 
 /* profile I/O */
-import { useGetProfile }    from "@/hooks/profile/useGetProfile";
+import { useGetProfile } from "@/hooks/profile/useGetProfile";
 import { useUpdateProfile } from "@/hooks/profile/useUpdateProfile";
-import {toastError, toastSuccess} from "@/lib/toast";
-import { Modal } from "antd";
-import { MdOutlineRemoveRedEye } from "react-icons/md";
+import { toastError, toastSuccess } from "@/lib/toast";
+import {MdOutlineRemoveRedEye} from "react-icons/md";
 
 /* ───────────────── validation schema ─────────────────────── */
 const schema = yup.object({
-    email:       yup.string().email().required(),
-    firstName:   yup.string().required(),
-    lastName:    yup.string().required(),
-    country:     yup.string().required(),
-    gender:      yup.string().required(),
-    degree:      yup.string().required(),
-    university:  yup.string().required(),
-    department:  yup.string().required(),
-    major:       yup.string().required(),
-    applyFor:    yup.array().optional(),
-    cv:          yup.mixed().optional(),
-    skills:      yup.array().min(2).max(4),
+    email: yup.string().email().required(),
+    firstName: yup.string().required(),
+    lastName: yup.string().required(),
+    country: yup.string().required(),
+    gender: yup.string().required(),
+    degree: yup.string().required(),
+    university: yup.string().required(),
+    department: yup.string().required(),
+    major: yup.string().required(),
+    applyFor: yup.array().optional(),
+    cv: yup.mixed().optional(),
+    skills: yup.array().min(2).max(4),
 });
+
 type FormValues = yup.InferType<typeof schema>;
 
 /* ───────────────── component ─────────────────────────────── */
@@ -78,25 +75,67 @@ const ProfileForm: React.FC = () => {
 
     /* ─── profile fetch -> hydrate default values ─── */
     const { data: profile } = useGetProfile();
+
+    /**
+     * Helpers & state to manage server‑side avatar/CV that may be present *before*
+     * the user changes anything. We treat them separately from the File objects
+     * that come from <Upload/> so we can still send the correct flags during
+     * submission (e.g. delete existing avatar without uploading a new one).
+     */
+    const [initialAvatar, setInitialAvatar] = useState<string | null>(null);
+    const [initialCv, setInitialCv] = useState<string | null>(null);
+
+    const [avatarFile, setAvatarFile] = useState<File | null>(null);
+    const [avatarDeleted, setAvatarDeleted] = useState(false);
+
+    const [cvFile, setCvFile] = useState<File | null>(null);
+    const [cvDeleted, setCvDeleted] = useState(false);
+
+    /* helper – turn nullable numbers → undefined | string */
+    const id = (v: number | null | undefined) =>
+        v === null || v === undefined ? undefined : String(v);
+
     useEffect(() => {
         if (!profile) return;
+
+        /* hydrate form fields */
         reset({
-            email:      profile.email,
-            firstName:  profile.name,
-            lastName:   profile.family,
-            country:    String(profile.countryId),
-            gender:     profile.gender === 0 ? "male" : "female",
-            degree:     String(profile.universityDegree),
-            university: String(profile.universityId),
-            department: String(profile.universityDepartmentId),
-            major:      String(profile.universityMajorId),
-            applyFor:   profile.intendToApplyForUniversityDegree
-                ? [String(profile.intendToApplyForUniversityDegree)]
-                : [],
-            cv:     undefined,
-            skills: (profile.skills ?? []).map((s) => String(s.id))
+            /* ─── plain text fields ─── */
+            email: profile.email ?? "",
+            firstName: profile.name ?? "",
+            lastName: profile.family ?? "",
+
+            /* ─── selects ─── */
+            country: id(profile.countryId),
+            gender:
+                profile.gender === 0
+                    ? "male"
+                    : profile.gender === 1
+                        ? "female"
+                        : undefined,
+            degree: id(profile.universityDegree),
+            university: id(profile.universityId),
+            department: id(profile.universityDepartmentId),
+            major: id(profile.universityMajorId),
+
+            /* ─── checkbox group ─── */
+            applyFor:
+                profile.intendToApplyForUniversityDegree !== null
+                    ? [String(profile.intendToApplyForUniversityDegree)]
+                    : [],
+
+            /* ─── skills ─── */
+            skills: (profile.skills ?? []).map((s) => String(s.id)),
         });
-        /* eslint-disable-next-line react-hooks/exhaustive-deps */
+
+        /* hydrate media state */
+        setInitialAvatar(profile.avatar ?? null);
+        setInitialCv(profile.cv ?? null);
+        setAvatarDeleted(false);
+        setCvDeleted(false);
+        setAvatarFile(null);
+        setCvFile(null);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [profile]);
 
     /* ─── dependent selects ─── */
@@ -105,37 +144,45 @@ const ProfileForm: React.FC = () => {
         resetField("department");
     }, [selectedUniversity, resetField]);
 
-    /* ─── avatar & CV state ─── */
-    const [avatarFile, setAvatarFile] = useState<File | null>(null);
-    const [avatarDeleted, setAvatarDeleted] = useState(false);
-
-    const [cvFile, setCvFile] = useState<File | null>(null);
-    const [cvDeleted, setCvDeleted] = useState(false);
-
-    /* avatar <Upload> → File */
-    const beforeAvatar = (f: File) => {
-        setAvatarFile(f);
+    /* ─── avatar handlers ─── */
+    const beforeAvatar = (file: File) => {
+        setAvatarFile(file);
         setAvatarDeleted(false);
-        return false; // stop auto-upload
-    };
-    const removeAvatar = () => {
-        setAvatarFile(null);
-        setAvatarDeleted(true);
+        return false; // prevent auto-upload
     };
 
-    /* CV <Upload> → File */
-    const beforeCV = (f: File) => {
-        setCvFile(f);
+    const removeAvatar = () => {
+        /**
+         * If an avatar *file* was chosen in this session just forget it. If the
+         * avatar came from the server, mark it for deletion. Either way, clear
+         * the preview.
+         */
+        if (avatarFile) {
+            setAvatarFile(null);
+        } else if (initialAvatar) {
+            setAvatarDeleted(true);
+            setInitialAvatar(null);
+        }
+    };
+
+    /* ─── CV handlers ─── */
+    const beforeCV = (file: File) => {
+        setCvFile(file);
         setCvDeleted(false);
         return false;
     };
+
     const removeCv = () => {
-        setCvFile(null);
-        setCvDeleted(true);
+        if (cvFile) {
+            setCvFile(null);
+        } else if (initialCv) {
+            setCvDeleted(true);
+            setInitialCv(null);
+        }
     };
 
     /* ─── skill infinite select ─── */
-    const skills      = watch("skills") ?? [];
+    const skills = watch("skills") ?? [];
     const {
         data: skillsData,
         isLoading: isSkillsLoading,
@@ -143,7 +190,8 @@ const ProfileForm: React.FC = () => {
         hasNextPage: hasMoreSkills,
         fetchNextPage: fetchMoreSkills,
     } = useGetAllSkills(50);
-    const allSkills       = (skillsData?.pages.flat() ?? []) as Skill[];
+
+    const allSkills = (skillsData?.pages.flat() ?? []) as Skill[];
     const availableSkills = allSkills.filter(
         (s) => !skills.includes(String(s.skillId))
     );
@@ -165,6 +213,7 @@ const ProfileForm: React.FC = () => {
     };
 
     const [previewOpen, setPreviewOpen] = useState(false);
+
     /* ─── mutation ─── */
     const updateProfile = useUpdateProfile();
 
@@ -172,12 +221,19 @@ const ProfileForm: React.FC = () => {
     const onSubmit = async (v: FormValues) => {
         const fd = new FormData();
 
-        if (avatarFile) fd.append("Avatar", avatarFile);
+        /** Avatar **/
+        if (avatarFile) {
+            fd.append("Avatar", avatarFile);
+        }
         fd.append("IsAvatarDeleted", String(avatarDeleted));
 
-        if (cvFile) fd.append("CV", cvFile);
+        /** CV **/
+        if (cvFile) {
+            fd.append("CV", cvFile);
+        }
         fd.append("IsCVDeleted", String(cvDeleted));
 
+        /* other fields */
         fd.append("Name", v.firstName);
         fd.append("Family", v.lastName);
         fd.append("CountryId", v.country);
@@ -197,69 +253,43 @@ const ProfileForm: React.FC = () => {
 
         try {
             await updateProfile.mutateAsync({ formData: fd });
-            toastSuccess("Profile saved")
-            setAvatarFile(null);
+            toastSuccess("Profile saved");
+            /* On success, treat uploaded media as the new initial state */
+            if (avatarFile) {
+                setInitialAvatar(URL.createObjectURL(avatarFile));
+                setAvatarFile(null);
+            }
+            if (cvFile) {
+                setInitialCv(cvFile.name);
+                setCvFile(null);
+            }
             setAvatarDeleted(false);
-            setCvFile(null);
             setCvDeleted(false);
         } catch (err) {
-            toastError((err as Error)?.message || "Could not save profile, try again.")
+            toastError((err as Error)?.message || "Could not save profile, try again.");
         }
     };
 
     /* ─── RENDER ─── */
     return (
-        <Form
-            layout="vertical"
-            onFinish={handleSubmit(onSubmit)}
-            className="mx-auto"
-        >
+        <Form layout="vertical" onFinish={handleSubmit(onSubmit)} className="mx-auto">
             {/* ───────── Avatar + email line ───────── */}
-
             <div className="flex flex-col md:flex-row items-center mb-8 gap-10">
                 <div>
-                    {/* already-chosen image ⇢ show preview + actions */}
+                    {/* Priorities: 1) chosen File, 2) existing avatar URL, 3) empty uploader */}
                     {avatarFile ? (
-                        <div className="relative">
-                            {/* avatar preview */}
-                            <Avatar
-                                size={100}
-                                src={URL.createObjectURL(avatarFile)}
-                                className="border-2 border-brandBlue object-cover"
-                            />
-
-                            {/* actions (eye + trash) */}
-                            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 flex gap-2">
-                                <Button
-                                    shape="circle"
-                                    size="small"
-                                    icon={<MdOutlineRemoveRedEye />}
-                                    onClick={() => setPreviewOpen(true)}
-                                />
-                                <Button
-                                    shape="circle"
-                                    danger
-                                    size="small"
-                                    icon={<AiOutlineDelete />}
-                                    onClick={removeAvatar}
-                                />
-                            </div>
-
-                            {/* big modal preview */}
-                            <Modal
-                                open={previewOpen}
-                                footer={null}
-                                onCancel={() => setPreviewOpen(false)}
-                            >
-                                <img
-                                    alt="avatar preview"
-                                    src={URL.createObjectURL(avatarFile)}
-                                    className="w-full"
-                                />
-                            </Modal>
-                        </div>
+                        <AvatarPreview
+                            src={URL.createObjectURL(avatarFile)}
+                            onPreviewClick={() => setPreviewOpen(true)}
+                            onRemove={removeAvatar}
+                        />
+                    ) : initialAvatar && !avatarDeleted ? (
+                        <AvatarPreview
+                            src={initialAvatar}
+                            onPreviewClick={() => setPreviewOpen(true)}
+                            onRemove={removeAvatar}
+                        />
                     ) : (
-                        /* nothing chosen yet ⇢ show Upload wrapper */
                         <Upload
                             name="avatar"
                             listType="picture-circle"
@@ -267,10 +297,7 @@ const ProfileForm: React.FC = () => {
                             beforeUpload={beforeAvatar}
                             onRemove={removeAvatar}
                         >
-                            <Avatar
-                                size={100}
-                                className="!bg-[#0000000A] border-2 border-brandBlue"
-                            >
+                            <Avatar size={100} className="!bg-[#0000000A] border-2 border-brandBlue">
                                 <div className="flex flex-col items-center justify-center text-brandGray-darkest">
                                     <IoAddOutline />
                                     <span className="text-sm">Profile Photo</span>
@@ -278,6 +305,15 @@ const ProfileForm: React.FC = () => {
                             </Avatar>
                         </Upload>
                     )}
+
+                    {/* big modal preview (works for both URL & File) */}
+                    <Modal open={previewOpen} footer={null} onCancel={() => setPreviewOpen(false)}>
+                        {avatarFile ? (
+                            <Image alt="avatar preview" width={500} height={500} src={URL.createObjectURL(avatarFile)} className="w-full" />
+                        ) : initialAvatar ? (
+                            <Image alt="avatar preview"  width={500} height={500} src={initialAvatar} className="w-full" />
+                        ) : null}
+                    </Modal>
                 </div>
 
                 <h3 className="text-brandBlue text-xl">{profile?.email}</h3>
@@ -285,9 +321,7 @@ const ProfileForm: React.FC = () => {
 
             {/* ───────── Info section ───────── */}
             <h3 className="text-brandBlack text-lg mb-4">Info</h3>
-            {/* name fields */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* first */}
                 <Controller
                     name="firstName"
                     control={control}
@@ -297,7 +331,6 @@ const ProfileForm: React.FC = () => {
                         </Form.Item>
                     )}
                 />
-                {/* last */}
                 <Controller
                     name="lastName"
                     control={control}
@@ -336,7 +369,6 @@ const ProfileForm: React.FC = () => {
 
             {/* ───────── Education section ───────── */}
             <h3 className="text-brandBlack text-lg mb-4">Highest level of education</h3>
-            {/* degree / university */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Controller
                     name="degree"
@@ -357,7 +389,6 @@ const ProfileForm: React.FC = () => {
                     )}
                 />
             </div>
-            {/* dept / major */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Controller
                     name="department"
@@ -404,13 +435,9 @@ const ProfileForm: React.FC = () => {
             {/* ───────── CV upload ───────── */}
             <h3 className="text-brandBlack text-lg my-4">CV</h3>
             {cvFile ? (
-                <div className="md:w-1/2 border rounded py-2 px-3 flex justify-between items-center">
-                    <div className="flex items-center gap-5">
-                        <FaFileLines className="text-brandBlue-darkest text-2xl bg-[#F5F9FC] rounded p-2" />
-                        <span>{cvFile.name}</span>
-                    </div>
-                    <Button type="link" danger icon={<AiOutlineDelete />} onClick={removeCv} />
-                </div>
+                <CVPreview name={cvFile.name} onRemove={removeCv} />
+            ) : initialCv && !cvDeleted ? (
+                <CVPreview name={initialCv.split("/").pop() ?? "CV"} url={initialCv} onRemove={removeCv} />
             ) : (
                 <Upload beforeUpload={beforeCV} accept=".doc,.docx,.pdf" maxCount={1}>
                     <Button icon={<UploadOutlined />}>Upload CV</Button>
@@ -478,3 +505,41 @@ const ProfileForm: React.FC = () => {
 };
 
 export default ProfileForm;
+
+/**
+ * Reusable avatar preview with eye + trash actions so we don't repeat the same
+ * markup for both local File preview and existing URL preview.
+ */
+const AvatarPreview: React.FC<{
+    src: string;
+    onPreviewClick: () => void;
+    onRemove: () => void;
+}> = ({ src, onPreviewClick, onRemove }) => (
+    <div className="relative">
+        <Avatar size={100} src={src} className="border-2 border-brandBlue object-cover" />
+        <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 flex gap-2">
+            <Button shape="circle" size="small" icon={<MdOutlineRemoveRedEye />} onClick={onPreviewClick} />
+            <Button shape="circle" danger size="small" icon={<AiOutlineDelete />} onClick={onRemove} />
+        </div>
+    </div>
+);
+
+/**
+ * Simple wrapper to show a selected CV (either from server or local File) with a
+ * delete icon and optional link.
+ */
+const CVPreview: React.FC<{ name: string; url?: string; onRemove: () => void }> = ({ name, url, onRemove }) => (
+    <div className="md:w-1/2 border rounded py-2 px-3 flex justify-between items-center">
+        <div className="flex items-center gap-5">
+            <FaFileLines className="text-brandBlue-darkest text-2xl bg-[#F5F9FC] rounded p-2" />
+            {url ? (
+                <a href={url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                    {name}
+                </a>
+            ) : (
+                <span>{name}</span>
+            )}
+        </div>
+        <Button type="link" danger icon={<AiOutlineDelete />} onClick={onRemove} />
+    </div>
+);

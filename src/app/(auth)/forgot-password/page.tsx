@@ -15,7 +15,7 @@ export default function ForgotPassword() {
             <div className='flex justify-between'>
                 <div>
                     {step === "email" ? (
-                        <Link href="/auth" className='text-brandGray-darkest text-xl hover:text-brandGray-dark'>
+                        <Link href="/sign-in" className='text-brandGray-darkest text-xl hover:text-brandGray-dark'>
                             <IoArrowBack />
                         </Link>
                     ):(

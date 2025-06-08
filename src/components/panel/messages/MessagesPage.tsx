@@ -1,189 +1,223 @@
-"use client"
-import { Input, Table, Dropdown } from 'antd';
-import { SearchOutlined, DownOutlined } from '@ant-design/icons';
-import type { ColumnsType } from 'antd/es/table';
-import type { MenuProps } from 'antd';
-import { GoRead } from "react-icons/go";
-import { GoDotFill, GoStar, GoStarFill } from "react-icons/go";
+/* ----------------------------------------------------------
+   src/components/panel/messages/MessagesPage.tsx
+   ---------------------------------------------------------- */
+"use client";
+
+import React, { useMemo, useState } from "react";
+import {
+    Input,
+    Table,
+    Dropdown,
+    Spin,
+    Tooltip,
+    Popconfirm,
+} from "antd";
+import { DownOutlined } from "@ant-design/icons";
+import {
+    GoRead,
+    GoDotFill,
+    GoStar,
+    GoStarFill,
+} from "react-icons/go";
 import { AiOutlineDelete } from "react-icons/ai";
-import {MdOutlineMarkEmailUnread} from "react-icons/md";
-import React, { useState } from 'react';
+import { MdOutlineMarkEmailUnread } from "react-icons/md";
+import { useRouter } from "next/navigation";
+import type { ColumnsType } from "antd/es/table";
+import type { Ticket, TicketMode } from "@/types/types";
+
+import { useGetTicketSearchModes } from "@/hooks/ticket/useGetTicketSearchModes";
+import { useGetTickets }          from "@/hooks/ticket/useGetTickets";
+import { useStarTicket }          from "@/hooks/ticket/useStarTicket";
+import { useDeleteTicket }        from "@/hooks/ticket/useDeleteTicket";
+import {toastError} from "@/lib/toast";
 import MoreDropdownMenu from "@/components/panel/messages/MoreDropdownMenu";
-import {MessageDataType} from "@/types/types";
+import type { GetProps } from 'antd';
 
 
+const { Search } = Input;
+type SearchProps = GetProps<typeof Input.Search>;
+export default function MessagesPage() {
+    /* ───────── state ───────── */
+    const [mode,   setMode]   = useState<TicketMode | null>(null);
+    const [search, setSearch] = useState("");
+    const [page,   setPage]   = useState(1);
+    const pageSize = 10;
 
-const MessagesPage = () => {
-    const [selectedMenu, setSelectedMenu] = useState('inbox');
-    const [searchQuery, setSearchQuery] = useState('');
+    /* ───────── queries ─────── */
+    const { data: modes }   = useGetTicketSearchModes();
+    const router            = useRouter();
+    const { data :rawTickets, isLoading } = useGetTickets({
+        pageSize,
+        pageNumber: page,
+        message: search || undefined,
+        mode:    mode?.ticketSearchModeId,
+    });
+    const tickets: Ticket[] = Array.isArray(rawTickets) ? rawTickets : [];
+    /* actions */
+    const star = useStarTicket();
+    const del  = useDeleteTicket();
 
-    const initialData: MessageDataType[] = [
-        {
-            key: '1',
-            from: 'Professor Ali Rahimi',
-            to: 'me',
-            message: 'Lorem ipsum dolor sit amet, consectetuer adipiscing elit...',
-            date: 'Today 5:49 PM',
-            starred: false,
-            read: true
-        },
-        {
-            key: '2',
-            from: 'Professor Ali Rahimi',
-            to: 'me',
-            message: 'Lorem ipsum dolor sit amet, consectetuer adipiscing elit...',
-            date: 'Today 5:49 PM',
-            starred: false,
-            read: false
-        },
-        {
-            key: '3',
-            from: 'Professor Ali Rahimi',
-            to: 'me',
-            message: 'Lorem ipsum dolor sit amet, consectetuer adipiscing elit...',
-            date: 'Today 5:49 PM',
-            starred: false,
-            read: true
-        },
-    ];
-
-    const [data, setData] = useState(initialData);
-
-    const handleStarToggle = (key: string) => {
-        setData(data.map(item =>
-            item.key === key ? { ...item, starred: !item.starred } : item
-        ));
-    };
-
-    const handleDelete = (key: string) => {
-        setData(data.filter(item => item.key !== key));
-    };
-
-    const handleToggleReadStatus = (key: string) => {
-        setData(data.map(item =>
-            item.key === key ? { ...item, read: !item.read } : item
-        ));
-    };
-
-    const items: MenuProps['items'] = [
-        { key: 'inbox', label: 'Inbox' },
-        { key: 'sent', label: 'Sent' },
-        { key: 'starred', label: 'Starred' },
-    ];
-
-    const handleMenuClick: MenuProps['onClick'] = (e) => {
-        setSelectedMenu(e.key);
-    };
-
-    const filteredData = data.filter(item =>
-        item.message.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.from.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.to.toLowerCase().includes(searchQuery.toLowerCase())
+    /* dropdown menu list */
+    const menuItems = useMemo(
+        () => (modes ?? []).map((m) => ({
+            key: String(m.ticketSearchModeId),
+            label: m.name,
+        })),
+        [modes]
     );
 
-    const columns: ColumnsType<MessageDataType> = [
+    const onMenuClick = ({ key }: { key: string }) => {
+        const sel = modes?.find((m) => String(m.ticketSearchModeId) === key);
+        setMode(sel ?? null);
+        setPage(1);
+    };
+    const onSearch: SearchProps["onSearch"] = (value) => {
+        setSearch(value.trim());
+        setPage(1);
+    }
+
+    /* ───────── table columns ───────── */
+    const columns: ColumnsType<Ticket> = [
         {
-            title: selectedMenu === 'sent' ? 'To' : 'From',
-            dataIndex: selectedMenu === 'sent' ? 'to' : 'from',
-            key: 'contact',
-            render: (text, record) => (
+            title: "Professor",
+            dataIndex: "professorName",
+            key: "prof",
+            render: (txt, rec) => (
                 <div className="flex items-center gap-2">
-                    {!record.read && <GoDotFill className="text-brandBlue-darkest" />}
-                    <span className={!record.read ? 'text-brandGray-brandBlack' : 'text-brandGray-darkest'}>{text}</span>
+                    {!rec.isRead && <GoDotFill className="text-brandBlue-darkest" />}
+                    <span className={!rec.isRead ? "text-brandBlack" : "text-brandGray-darkest"}>
+            {txt}
+          </span>
                 </div>
             ),
         },
         {
-            title: 'Message',
-            dataIndex: 'message',
-            key: 'message',
-            render: (text) => <span className="text-brandGray-darkest line-clamp-1">{text}</span>
+            title: "Last message",
+            dataIndex: "lastReplyMessage",
+            key: "msg",
+            render: (txt) => (
+                <span className="text-brandGray-darkest line-clamp-1">{txt}</span>
+            ),
         },
         {
-            title: 'Date & Time',
-            dataIndex: 'date',
-            key: 'date',
-            render: (text) => <span className="text-brandGray-darkest">{text}</span>,
-            sorter: (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+            title: "Date",
+            dataIndex: "creationDateTime",
+            key: "date",
+            render: (txt) => (
+                <span className="text-brandGray-darkest">
+          {new Date(txt).toLocaleString()}
+        </span>
+            ),
+            sorter: (a, b) =>
+                new Date(a.creationDateTime).getTime() -
+                new Date(b.creationDateTime).getTime(),
         },
         {
-            title: 'Action',
-            key: 'action',
-            render: (_, record) => (
+            title: "Action",
+            key: "act",
+            render: (_, rec) => (
                 <div className="flex gap-3">
-                    <button
-                        onClick={() => handleStarToggle(record.key)}
-                        className="text-lg text-brandGray-light hover:text-yellow-400">
-                        {record.starred ?
-                            <GoStarFill className="text-yellow-400" /> :
-                            <GoStar className="text-brandGray-light" />
-                        }
-                    </button>
-                    <button
-                        onClick={() => handleDelete(record.key)}
-                        className="text-lg text-brandGray-light hover:text-brandRed">
-                        <AiOutlineDelete />
-                    </button>
-                    <button
-                        onClick={() => handleToggleReadStatus(record.key)}
-                        className="text-lg text-brandGray-light hover:text-brandBlue">
-                        {record.read ?
-                            <GoRead /> :
-                            <MdOutlineMarkEmailUnread className="text-brandBlue" />
-                        }
-                    </button>
+                    {/* star / un-star */}
+                    <Tooltip title={rec.isStarred ? "Unstar" : "Star"}>
+                        <button
+                            onClick={() =>
+                                star.mutate(rec.ticketId, {
+                                    onError: () => toastError("Could not update"),
+                                })
+                            }
+                            className="text-lg text-brandGray-light hover:text-yellow-400"
+                        >
+                            {rec.isStarred ? (
+                                <GoStarFill className="text-yellow-400" />
+                            ) : (
+                                <GoStar />
+                            )}
+                        </button>
+                    </Tooltip>
+
+                    {/* delete with confirmation */}
+                    <Popconfirm
+                        title="Delete message?"
+                        placement="topRight"
+                        okText="Delete"
+                        okType="danger"
+                        onConfirm={() =>
+                            del.mutate(rec.ticketId, {
+                                onError: () => toastError("Could not delete"),
+                            })
+                        }>
+                        <Tooltip title="Delete">
+                            <button className="text-lg text-brandGray-light hover:text-brandRed">
+                                <AiOutlineDelete />
+                            </button>
+                        </Tooltip>
+                    </Popconfirm>
+
+                    {/* read / unread → go to detail */}
+                    <Tooltip title="Open conversation">
+                        <button
+                            onClick={() => router.push(`/panel/messages/${rec.ticketId}`)}
+                            className="text-lg text-brandGray-light hover:text-brandBlue"
+                        >
+                            {rec.isRead ? <GoRead /> : <MdOutlineMarkEmailUnread />}
+                        </button>
+                    </Tooltip>
                 </div>
             ),
         },
     ];
 
+    /* ───────── render ───────── */
+    if (isLoading)
+        return (
+            <div className="flex justify-center py-12">
+                <Spin size="large" />
+            </div>
+        );
+
     return (
-        <div>
+        <>
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
-                <div className="flex items-center gap-4">
-                    <Dropdown
-                        menu={{
-                            items,
-                            selectable: true,
-                            defaultSelectedKeys: ['inbox'],
-                            onClick: handleMenuClick
-                        }}
-                        trigger={["click"]}
-                    >
-                        <span className="!text-brandBlue-darkest !text-lg !border-none cursor-pointer flex items-center">
-                            {selectedMenu.charAt(0).toUpperCase() + selectedMenu.slice(1)}
-                            <DownOutlined className="ml-2" />
-                        </span>
-                    </Dropdown>
-                </div>
+                <Dropdown
+                    menu={{ items: menuItems, selectable: true, onClick: onMenuClick }}
+                    trigger={["click"]}
+                    disabled={!modes}
+                >
+                    <span className="text-brandBlue-darkest text-lg cursor-pointer flex items-center">{mode?.name ?? "Inbox"} <DownOutlined className="ml-1" /></span>
+                </Dropdown>
+
 
                 <div className="flex gap-3">
                     <div className="w-full md:w-64">
-                        <Input
+                        <Search
+                            allowClear
                             placeholder="Search messages..."
-                            prefix={<SearchOutlined className="text-gray-400" />}
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
+                            defaultValue={search}
+                            onSearch={onSearch}
+                            className="w-full md:w-64"
                         />
                     </div>
                     <div>
                         <MoreDropdownMenu/>
                     </div>
                 </div>
+
+
             </div>
 
-            <Table
+            <Table<Ticket>
                 columns={columns}
-                dataSource={filteredData.filter(item => {
-                    if (selectedMenu === 'starred') return item.starred;
-                    if (selectedMenu === 'sent') return item.to === 'me';
-                    return true; // inbox
-                })}
+                dataSource={tickets}
+                rowKey="ticketId"
+                pagination={{
+                    current: page,
+                    pageSize,
+                    onChange: p => setPage(p),
+                    hideOnSinglePage: true,
+                }}
+                rowClassName={r => (!r.isRead ? "bg-blue-50" : "")}
                 scroll={{ x: true }}
-                rowClassName={(record) => !record.read ? 'bg-blue-50' : ''}
             />
-        </div>
+        </>
     );
-};
-
-export default MessagesPage;
+}

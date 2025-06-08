@@ -13,8 +13,8 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import { useGetAllNotifications } from "@/hooks/notification/useGetAllNotifications";
 import { useDeleteAllNotifications } from "@/hooks/notification/useDeleteAllNotifications";
 import { useMarkNotificationAsRead } from "@/hooks/notification/useMarkNotificationAsRead";
-import { toast } from "react-toastify";
 import {IoMdPerson} from "react-icons/io";
+import {toastError,toastSuccess} from "@/lib/toast";
 
 dayjs.extend(relativeTime);
 
@@ -86,8 +86,8 @@ export default function NotificationsDropdown() {
                             className="text-brandBlue"
                             onClick={() =>
                                 delAll.mutate(undefined, {
-                                    onSuccess: () => toast.success("All notifications deleted"),
-                                    onError:   () => toast.error("Could not delete notifications"),
+                                    onSuccess: () => toastSuccess("All notifications deleted"),
+                                    onError:   () => toastError("Could not delete notifications"),
                                 })
                             }
                         >
@@ -101,7 +101,7 @@ export default function NotificationsDropdown() {
                 onClick: () =>
                     !n.isRead &&
                     markOne.mutate(n.notificationId, {
-                        onError: () => toast.error("Could not mark as read"),
+                        onError: () => toastError("Could not mark as read"),
                     }),
                 label: (
                     <div className="py-2 px-2 flex gap-3 justify-between">
@@ -139,7 +139,7 @@ export default function NotificationsDropdown() {
         >
             <button
                 onClick={(e) => e.preventDefault()}
-                className="px-2 hover:bg-[#F4F8FB]"
+                className="pt-2 px-2 hover:bg-[#F4F8FB]"
             >
                 <Badge dot={unread} color="#56A6C9" offset={[-4, 10]}>
                     <FaBell className="text-xl text-brandGray hover:text-brandBlue" />

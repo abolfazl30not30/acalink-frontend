@@ -24,7 +24,7 @@ apiClient.interceptors.response.use(
 
         if (status === 401 || status === 403) {
             toastError("Session expired – please sign-in again");
-            await signOut({ callbackUrl: "/auth" });
+            await signOut({ callbackUrl: "/sign-in" });
         } else {
             toastError(msg);
         }

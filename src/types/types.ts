@@ -170,5 +170,38 @@ export interface SettingsDTO {
     profileVisibility: 0 | 1;
 }
 
+export interface TicketReply {
+    professorId: number | null;
+    studentId:   number | null;
+    message:     string;
+    file:        string | null;
+}
+
+export interface Ticket {
+    ticketId:            number;
+    professorId:         number;
+    professorName:       string;
+    lastReplyMessage:    string;
+    creationDateTime:    string;
+    isStarred:           boolean;
+    isRead:              boolean;
+    canReply:            boolean;
+    ticketReplyResults?: TicketReply[];
+}
+
+export interface TicketMode {
+    ticketSearchModeId: number;
+    name:               string;
+}
+
+export interface TicketListParams {
+    pageSize:   number;
+    pageNumber: number;
+    message?:   string;
+    mode?:      number;
+}
+
+
+
 
 

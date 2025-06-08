@@ -128,7 +128,7 @@ export default function Auth() {
                             )}
                         />
                         <Link
-                            href="/auth/forgot-password"
+                            href="/forgot-password"
                             className="text-brandBlue hover:text-brandBlue-darkest text-sm"
                         >
                             Forgot password?
@@ -143,7 +143,7 @@ export default function Auth() {
                         block
                         className="bg-brandBlue-darkest hover:bg-brandBlue-dark !border-none"
                     >
-                        Sign in / Sign up
+                        Sign in
                     </Button>
                 </div>
             </form>
@@ -164,11 +164,9 @@ export default function Auth() {
             </div>
 
             <p className="text-center text-brandDarkGray text-sm mt-5">
-                If you are a professor{'  '}
                 <Link
-                    href="/auth"
-                    className="text-brandBlue hover:text-brandBlue-darkest"
-                >
+                    href="/sign-up"
+                    className="text-brandBlue hover:text-brandBlue-darkest">
                     please sign up here
                 </Link>
             </p>
