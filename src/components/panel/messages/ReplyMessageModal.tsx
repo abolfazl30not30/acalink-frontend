@@ -8,7 +8,7 @@ import { Modal, Input, Upload, Button } from "antd";
 import { UploadOutlined, CloseOutlined } from "@ant-design/icons";
 import type { RcFile, UploadFile } from "antd/es/upload/interface";
 
-import { Controller, useForm } from "react-hook-form";
+import {Controller, type SubmitHandler, useForm} from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 
@@ -17,17 +17,16 @@ import { toastError, toastSuccess } from "@/lib/toast";
 
 
 interface FormShape {
-    message: string;
+    message?: string;
     attachment?: File | null;
 }
 
 
-const schema = yup
-    .object({
+const schema = yup.object({
         message: yup.string().trim(),
         attachment: yup
             .mixed<File>()
-            .nullable() // allow `null`
+            .nullable()
             .test(
                 "required-if-no-message",
                 "Enter a message or attach a file",
@@ -105,7 +104,7 @@ const ReplyMessageModal: React.FC<Props> = ({ ticketId, open, onClose }) => {
     const reply = useReplyTicket(ticketId);
 
     /* submit */
-    const onSubmit = (vals: FormShape) => {
+    const onSubmit: SubmitHandler<FormValues> = (vals) => {
         const fd = new FormData();
         fd.append("TicketId", String(ticketId));
         if (vals.message) fd.append("Message", vals.message);
