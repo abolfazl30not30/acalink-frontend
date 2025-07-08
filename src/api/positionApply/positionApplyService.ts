@@ -8,11 +8,11 @@ import type {
 
 /** GET /api/PositionApply/GetPositionApplies */
 export async function fetchPositionApplies(
-    { pageSize, pageNumber }: GetPositionAppliesQuery = {},
+    { pageSize, pageNumber, search }: GetPositionAppliesQuery = {},
 ): Promise<PositionApply[]> {
     const { data } = await apiClient.get<PositionApply[]>(
         "/api/PositionApply/GetPositionApplies",
-        { params: { pageSize, pageNumber } },
+        { params: { pageSize, pageNumber, search } },
     );
     return data;
 }

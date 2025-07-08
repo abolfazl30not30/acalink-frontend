@@ -61,7 +61,7 @@ export default function Auth() {
             await signIn("google", { redirect:false });
             router.replace("/");
         } catch (err: any) {
-            toastError("Google sign-in failed");
+            toastError(err.message || "Google sign-in failed");
             setGoogleLoading(false);
         }
     };

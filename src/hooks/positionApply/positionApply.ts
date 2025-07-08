@@ -17,8 +17,8 @@ import type {
 
 
 export function useGetPositionApplies(params: GetPositionAppliesQuery) {
-    return useQuery<PositionApply[],Error>({
-        queryKey: ["positionApplies", params.pageNumber, params.pageSize],
+    return useQuery<PositionApply[], Error>({
+        queryKey: ["positionApplies", params.pageNumber, params.pageSize, params.search],
         queryFn: () => fetchPositionApplies(params),
         staleTime: 60_000,
     });

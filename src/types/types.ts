@@ -234,6 +234,7 @@ export interface ApplyPositionPayload {
 export interface GetPositionAppliesQuery {
     pageSize?: number;
     pageNumber?: number;
+    search?: string;
 }
 
 // --- Auth ----------------------------------------------------

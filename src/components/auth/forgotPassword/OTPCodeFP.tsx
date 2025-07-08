@@ -15,7 +15,6 @@ type FormValues = yup.InferType<typeof schema>;
 export default function OTPCodeFP({
                                       email,
                                       onSuccess,
-                                      onBack,
                                   }: {
     email: string;
     onSuccess: (code: string) => void;
@@ -38,7 +37,7 @@ export default function OTPCodeFP({
                     toastSuccess("Code verified!");
                     onSuccess(v.code);
                 },
-                onError: (err) => toastError("The Recovery Code is not Valid"),
+                onError: () => toastError("The Recovery Code is not Valid"),
             },
         );
     };
