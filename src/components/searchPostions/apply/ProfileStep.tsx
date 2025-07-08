@@ -98,7 +98,7 @@ const ProfileStep: React.FC<Props> = ({ onDone }) => {
     if (isFetching) return <Spin className="mx-auto my-10" />;
 
     return (
-        <Form layout="vertical" onFinish={handleSubmit(onSubmit)}>
+        <Form className="relative" layout="vertical" onFinish={handleSubmit(onSubmit)}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Controller
                     name="firstName"
@@ -201,9 +201,8 @@ const ProfileStep: React.FC<Props> = ({ onDone }) => {
                 size="large"
                 type="primary"
                 loading={isSubmitting || updateProfile.isPending}
-                className="!px-10 mt-4"
-            >
-                Save
+                className="!absolute !-bottom-[6.5rem] !right-0 !px-5 mt-4">
+                Next
             </Button>
         </Form>
     );

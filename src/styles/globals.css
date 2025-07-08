@@ -49,3 +49,7 @@
 .ant-message {
     z-index: 1300;        /* higher than header / drawer etc. */
 }
+.ant-upload-select{
+    width: 100%;
+}
+

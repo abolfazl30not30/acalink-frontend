@@ -135,6 +135,8 @@ const PositionApplyModal: React.FC<PositionApplyModalProps> = ({
             /* CV */
             if (!(vals.cv.fromProfile && profile?.cv)) {
                 fd.append("CV", vals.cv.file as File);
+            }else {
+                fd.append("CV", "");
             }
 
             vals.documents.forEach((d) => {
@@ -181,6 +183,7 @@ const PositionApplyModal: React.FC<PositionApplyModalProps> = ({
         <div className="space-y-4">
             <Button
                 block
+                className={cv.fromProfile ? "!bg-blue-50 !border-1 !border-brandBlue-darkest !text-brandBlue-darkest" : ""}
                 type={cv.fromProfile ? "primary" : "default"}
                 size="large"
                 onClick={() => setValue("cv", { fromProfile: !cv.fromProfile, file: null })}
@@ -204,9 +207,10 @@ const PositionApplyModal: React.FC<PositionApplyModalProps> = ({
                     maxCount={1}
                     disabled={cv.fromProfile}
                     accept=".doc,.docx,.pdf"
-                    className="!w-full"
+                    className="!block !w-full"
+
                 >
-                    <Button block icon={<UploadOutlined />}>
+                    <Button block className="!py-5" icon={<UploadOutlined />}>
                         Upload CV
                     </Button>
                 </Upload>
@@ -388,7 +392,6 @@ const PositionApplyModal: React.FC<PositionApplyModalProps> = ({
             onCancel={onClose}
             footer={null}
             closable={false}
-            width={500}
             classNames={{ body: "!p-0" }}
         >
             <FormProvider {...methods}>
