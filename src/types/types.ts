@@ -138,11 +138,14 @@ export interface ServerProfile {
     intendToApplyForUniversityDegree: number | null;
     intendToApplyForUniversityDegreeName: string | null;
     cv: string | null;
-    skills: { id: number; name: string }[];
+    skills: { id: number; title: string }[];
 }
 export interface EditProfilePayload {
     formData: FormData;
 }
+
+
+
 export enum NotificationType {
     CompleteProfile     = 0,
     HotMatch            = 1,
@@ -199,6 +202,58 @@ export interface TicketListParams {
     pageNumber: number;
     message?:   string;
     mode?:      number;
+}
+
+// --- PositionApply ---------------------------------------------------------
+
+export interface PositionApply {
+    positionApplyId: number;
+    positionId: number;
+    positionTitle: string;
+    countryName: string;
+    universityName: string;
+    status: number;
+    statusName: string;
+    creationDateTime: string;
+}
+
+
+export interface PositionApplyDocumentType {
+    positionApplyDocumentTypeId: number;
+    name: string;
+}
+
+
+
+export interface ApplyPositionPayload {
+    formData: FormData;
+}
+
+
+
+export interface GetPositionAppliesQuery {
+    pageSize?: number;
+    pageNumber?: number;
+}
+
+// --- Auth ----------------------------------------------------
+
+/** POST /api/Auth/Register */
+export interface RegisterPayload {
+    email: string;
+    password: string;
+    confirmPassword: string;
+}
+
+/** POST /api/Auth/SendConfirmationEmail */
+export interface SendConfirmationEmailPayload {
+    email: string;
+}
+
+/** GET /api/Auth/ConfirmEmail?Email=...&Token=... */
+export interface ConfirmEmailParams {
+    email: string;
+    token: string;
 }
 
 

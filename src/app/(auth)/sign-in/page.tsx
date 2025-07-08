@@ -37,7 +37,6 @@ export default function Auth() {
 
         try {
             setLoading(true)
-            data
             const res = await signIn("credentials", {
                 email:data.email,
                 password:data.password,
@@ -46,7 +45,7 @@ export default function Auth() {
             setLoading(false)
             if (res?.error) throw new Error(res.error);
             toastSuccess( "Welcome!");
-            router.replace("/panel/profile");
+            router.replace("/");
         } catch (err: any) {
             toastError(err.message);
         }
@@ -65,7 +64,7 @@ export default function Auth() {
             </div>
 
             <div className="mt-6 flex justify-center">
-                <p className="text-brandDarkGray text-xl">Sign in / Sign up for students</p>
+                <p className="text-brandDarkGray text-xl">Sign in  for students</p>
             </div>
 
             <form onSubmit={handleSubmit(onSubmit)}>

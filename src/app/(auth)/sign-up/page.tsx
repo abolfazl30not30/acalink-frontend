@@ -1,11 +1,11 @@
+
 /* -----------------------------------------------------------
    src/app/(auth)/sign-up/page.tsx
    ----------------------------------------------------------- */
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState, memo } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
     Button,
     Divider,
@@ -19,6 +19,11 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 
 import { toastSuccess, toastError } from "@/lib/toast";
+import {
+    useRegister,
+    useSendConfirmationEmail,
+    useConfirmEmail,
+} from "@/hooks/auth/auth";
 
 /* ───────── validation ───────── */
 const passwordRules =
@@ -43,78 +48,65 @@ type Step = "form" | "otp";
 /* Component                                                   */
 /* ----------------------------------------------------------- */
 export default function SignUpPage() {
-    const router = useRouter();
 
-    /* step control */
+    /* کنترل مراحل */
     const [step, setStep] = useState<Step>("form");
-    const [email, setEmail] = useState<string>("");
+
+    /* refs پایدار */
+    const emailRef = useRef<string>("");
+    const passwordRef = useRef<string>("");
 
     /* RHF */
     const {
         control,
         handleSubmit,
+        getValues,
         formState: { errors },
     } = useForm<RegisterForm>({
         resolver: yupResolver(schema),
     });
 
-    const [loading, setLoading] = useState(false);
+    /* ─────────────── React-Query hooks ─────────────── */
+    const { mutate: registerUser, isPending: isRegistering } = useRegister(() => {
+        toastSuccess("Code sent to your email");
+        emailRef.current = getValues("email");   // ایمیل قطعیِ ثبت‌شده
+        setStep("otp");
+    });
 
-    /* register then show OTP step */
-    const onSubmit = async (v: RegisterForm) => {
-        try {
-            setLoading(true);
-            const res = await fetch("http://localhost:5000/api/Auth/Register", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    email: v.email,
-                    password: v.password,
-                    confirmPassword: v.confirmPassword,
-                }),
-            });
+    const { mutate: resendCode, isPending: isResending } = useSendConfirmationEmail();
 
-            if (!res.ok) throw new Error("Could not register");
+    const {
+        mutate: verifyCode,
+        isPending: isVerifying,
+    } = useConfirmEmail(passwordRef);
 
-            toastSuccess("Code sent to your email");
-            setEmail(v.email);
-            setStep("otp");
-        } catch (err: any) {
-            toastError(err.message ?? "Registration failed");
-        } finally {
-            setLoading(false);
-        }
+    /* ثبت‌نام ⇒ مرحله OTP */
+    const onSubmit = (v: RegisterForm) => {
+        passwordRef.current = v.password;
+        registerUser({
+            email: v.email,
+            password: v.password,
+            confirmPassword: v.confirmPassword,
+        });
     };
 
     /* resend */
-    const resend = async (mail: string) => {
-        try {
-            await fetch("http://localhost:5000/api/Auth/SendConfirmationEmail", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email: mail }),
-            });
-            toastSuccess("A new code was sent");
-        } catch {
-            toastError("Could not resend email");
-        }
+    const handleResend = () => {
+        resendCode(
+            { email: emailRef.current },
+            { onSuccess: () => toastSuccess("A new code was sent") },
+        );
     };
 
     /* confirm */
-    const confirm = async (code: string) => {
-        try {
-            setLoading(true);
-            const qp = new URLSearchParams({ Email: email, Token: code });
-            const res = await fetch(`http://localhost:5000/api/Auth/ConfirmEmail?${qp.toString()}`);
-            if (!res.ok) throw new Error("Wrong code");
-            toastSuccess("Account confirmed – you can now sign in");
-            router.replace("/sign-in");
-        } catch (err: any) {
-            toastError(err.message ?? "Confirmation failed");
-        } finally {
-            setLoading(false);
-        }
+    const handleConfirm = (code: string) => {
+        verifyCode(
+            { email: emailRef.current, token: code },
+            { onError: (err) => toastError(err.message ?? "Confirmation failed") },
+        );
     };
+
+    const loading = isRegistering || isResending || isVerifying;
 
     /* ------------------- OTP step ------------------- */
     if (step === "otp") {
@@ -130,13 +122,13 @@ export default function SignUpPage() {
                     Enter the 6-digit code
                 </h2>
                 <p className="text-center text-brandGray mt-2">
-                    We emailed a code to <span className="font-semibold">{email}</span>
+                    We emailed a code to <span className="font-semibold">{emailRef.current}</span>
                 </p>
 
                 <OTPBlock
                     loading={loading}
-                    onConfirm={confirm}
-                    onResend={() => resend(email)}
+                    onConfirm={handleConfirm}
+                    onResend={handleResend}
                 />
             </div>
         );
@@ -265,13 +257,16 @@ export default function SignUpPage() {
 }
 
 /* -----------------------------------------------------------
-   OTP block (6-digit confirmation)
+   Sub-components
    ----------------------------------------------------------- */
-function OTPBlock({
-                      loading,
-                      onConfirm,
-                      onResend,
-                  }: {
+
+
+/* OTP block (memoized برای جلوگیری از رندر غیرضروری) */
+const OTPBlock = memo(function OTPBlock({
+                                            loading,
+                                            onConfirm,
+                                            onResend,
+                                        }: {
     loading: boolean;
     onConfirm: (code: string) => void;
     onResend: () => void;
@@ -284,7 +279,7 @@ function OTPBlock({
         formState: { errors },
     } = useForm<{ code: string }>({
         resolver: yupResolver(
-            yup.object({ code: yup.string().required("Code is required") })
+            yup.object({ code: yup.string().required("Code is required") }),
         ),
     });
 
@@ -349,4 +344,6 @@ function OTPBlock({
             </div>
         </form>
     );
-}
+});
+
+

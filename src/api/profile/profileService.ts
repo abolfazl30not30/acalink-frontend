@@ -8,8 +8,6 @@ export async function fetchProfile(): Promise<ServerProfile> {
     return data;
 }
 
-
-
 export async function editProfile({ formData }: EditProfilePayload) {
     const { data } = await apiClient.post<ServerProfile>(
         "/api/Profile/Edit",

@@ -10,7 +10,6 @@ import {
     Select,
     Tag,
     Upload,
-    Spin,
     Modal,
 } from "antd";
 import { IoAddOutline } from "react-icons/io5";
@@ -29,9 +28,6 @@ import { DepartmentSelect } from "@/components/panel/profile/DepartmentSelect";
 import { MajorSelect } from "@/components/panel/profile/MajorSelect";
 import { DegreeSelect } from "@/components/panel/profile/DegreeSelect";
 
-/* skill infinite-search */
-import { useGetAllSkills } from "@/hooks/skill/useGetAllSkills";
-import type { Skill } from "@/types/types";
 
 /* profile I/O */
 import { useGetProfile } from "@/hooks/profile/useGetProfile";
@@ -52,7 +48,7 @@ const schema = yup.object({
     major: yup.string().required(),
     applyFor: yup.array().optional(),
     cv: yup.mixed().optional(),
-    skills: yup.array().min(2).max(4),
+    skills: yup.array().of(yup.string().trim().required()).min(2).max(4),
 });
 
 type FormValues = yup.InferType<typeof schema>;
@@ -125,18 +121,17 @@ const ProfileForm: React.FC = () => {
                     : [],
 
             /* ─── skills ─── */
-            skills: (profile.skills ?? []).map((s) => String(s.id)),
+            skills: (profile.skills ?? []).map((s) => String(s.title)),
         });
 
-        /* hydrate media state */
         setInitialAvatar(profile.avatar ?? null);
         setInitialCv(profile.cv ?? null);
         setAvatarDeleted(false);
         setCvDeleted(false);
         setAvatarFile(null);
         setCvFile(null);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [profile]);
+
+    }, [profile,reset]);
 
     /* ─── dependent selects ─── */
     const selectedUniversity = watch("university");
@@ -148,7 +143,7 @@ const ProfileForm: React.FC = () => {
     const beforeAvatar = (file: File) => {
         setAvatarFile(file);
         setAvatarDeleted(false);
-        return false; // prevent auto-upload
+        return false;
     };
 
     const removeAvatar = () => {
@@ -181,36 +176,20 @@ const ProfileForm: React.FC = () => {
         }
     };
 
-    /* ─── skill infinite select ─── */
+    const [skillInput, setSkillInput] = useState("");
     const skills = watch("skills") ?? [];
-    const {
-        data: skillsData,
-        isLoading: isSkillsLoading,
-        isFetchingNextPage: isSkillsFetchingNext,
-        hasNextPage: hasMoreSkills,
-        fetchNextPage: fetchMoreSkills,
-    } = useGetAllSkills(50);
 
-    const allSkills = (skillsData?.pages.flat() ?? []) as Skill[];
-    const availableSkills = allSkills.filter(
-        (s) => !skills.includes(String(s.skillId))
-    );
-
-    const addSkill = (id: string) => {
-        if (skills.length < 4) setValue("skills", [...skills, id]);
+    const addSkill = () => {
+        const title = skillInput.trim();
+        if (!title) return;
+        if (skills.includes(title)) return;        // جلوگیری از تکرار
+        if (skills.length >= 4) return;            // حداکثر ۴ مورد
+        setValue("skills", [...skills, title]);
+        setSkillInput("");
     };
-    const removeSkill = (id: string) =>
-        setValue("skills", skills.filter((s) => s !== id));
 
-    const onSkillScroll: React.UIEventHandler<HTMLDivElement> = (e) => {
-        const t = e.currentTarget;
-        if (
-            t.scrollTop + t.clientHeight >= t.scrollHeight - 50 &&
-            hasMoreSkills &&
-            !isSkillsFetchingNext
-        )
-            fetchMoreSkills();
-    };
+    const removeSkill = (title: string) =>
+        setValue("skills", skills.filter((s) => s !== title));
 
     const [previewOpen, setPreviewOpen] = useState(false);
 
@@ -248,7 +227,7 @@ const ProfileForm: React.FC = () => {
         }
 
         if (v.skills?.length) {
-            v.skills.forEach((id) => fd.append("SkillIds", id));
+            v.skills.forEach((title) => fd.append("SkillTitles", title));
         }
 
         try {
@@ -446,7 +425,7 @@ const ProfileForm: React.FC = () => {
 
             {/* ───────── Skills ───────── */}
             <h3 className="text-brandBlack text-lg mt-8 mb-2">
-                Skills &amp; Interests <span className="text-brandGray">(Min 2, Max 4)</span>
+                Skills & Interests <span className="text-brandGray">(Min 2, Max 4)</span>
             </h3>
             <Controller
                 name="skills"
@@ -454,36 +433,38 @@ const ProfileForm: React.FC = () => {
                 render={({ fieldState: { error } }) => (
                     <Form.Item validateStatus={error ? "error" : ""} help={error?.message}>
                         <div className="flex flex-col gap-2">
-                            <Select
-                                value={null}
-                                placeholder="+ Add skill"
-                                size="large"
-                                variant="filled"
-                                onChange={addSkill}
-                                onPopupScroll={onSkillScroll}
-                                notFoundContent={isSkillsLoading ? <Spin size="small" /> : null}
-                                loading={isSkillsFetchingNext}
-                                className="w-52"
-                                optionFilterProp="children"
-                                options={availableSkills.map((s) => ({
-                                    label: s.name,
-                                    value: String(s.skillId),
-                                }))}
-                            />
+                            <div className="flex gap-2">
+                                <Input
+                                    value={skillInput}
+                                    onChange={(e) => setSkillInput(e.target.value)}
+                                    onPressEnter={addSkill}
+                                    placeholder="Type skill title…"
+                                    size="large"
+                                    variant="filled"
+                                    className="flex-1"
+                                />
+                                <Button
+                                    type="primary"
+                                    onClick={addSkill}
+                                    disabled={!skillInput.trim() || skills.length >= 4}
+                                >
+                                    Add
+                                </Button>
+                            </div>
+
+                            {/* برچسب‌ها */}
                             <div className="flex flex-wrap gap-2">
-                                {skills.map((id) => {
-                                    const sk = allSkills.find((s) => String(s.skillId) === id);
-                                    return (
-                                        <Tag
-                                            key={id}
-                                            closable
-                                            onClose={() => removeSkill(id)}
-                                            className="!px-4 !py-2 !rounded-full !bg-white !border-brandBlue-darkest !text-brandBlue-darkest"
-                                        >
-                                            {sk?.name ?? id}
-                                        </Tag>
-                                    );
-                                })}
+                                {skills.map((title) => (
+                                    <Tag
+                                        key={title}
+                                        closable
+                                        onClose={() => removeSkill(title)}
+                                        className="!px-4 !py-2 !rounded-full
+                         !bg-white !border-brandBlue-darkest !text-brandBlue-darkest"
+                                    >
+                                        {title}
+                                    </Tag>
+                                ))}
                             </div>
                         </div>
                     </Form.Item>

@@ -12,6 +12,6 @@ export async function fetchPositions(
     filters: SearchParams
 ): Promise<PositionsResponse> {
     const params = { ...filters, pageNumber, pageSize };
-    const { data } = await apiClient.get<PositionsResponse>("/Search", { params });
+    const { data } = await apiClient.get<PositionsResponse>("/api/Position/Search", { params });
     return data;
 }

@@ -12,7 +12,7 @@ import {
 export async function fetchTickets(
     params: TicketListParams
 ): Promise<Ticket[]> {
-    const { data } = await apiClient.get<Ticket[]>("/api/Ticket/GetAll", {
+    const { data } = await apiClient.get<Ticket[]>("/api/Message/GetAll", {
         params: {
             pageSize:   params.pageSize,
             pageNumber: params.pageNumber,
@@ -25,23 +25,23 @@ export async function fetchTickets(
 
 export async function fetchTicketModes(): Promise<TicketMode[]> {
     const { data } = await apiClient.get<TicketMode[]>(
-        "/api/Ticket/GetTicketSearchModes"
+        "/api/Message/GetMessageSearchModes"
     );
     return data;
 }
 
 
 export async function toggleStar(ticketId: number): Promise<void> {
-    await apiClient.post("/api/Ticket/Starred", null, { params: { ticketId } });
+    await apiClient.post("/api/Message/Starred", null, { params: { ticketId } });
 }
 
 
 export async function deleteTicket(ticketId: number): Promise<void> {
-    await apiClient.post("/api/Ticket/Delete", null, { params: { ticketId } });
+    await apiClient.post("/api/Message/Delete", null, { params: { ticketId } });
 }
 
 export async function fetchTicket(ticketId: number | string): Promise<Ticket> {
-  const { data } = await apiClient.get<Ticket>("/api/Ticket/Get", {
+  const { data } = await apiClient.get<Ticket>("/api/Message/GetAll", {
     params: { ticketId },
   });
   return data;
