@@ -1,46 +1,62 @@
-"use client"
-import {Button, Input} from 'antd';
-import {Controller, useForm} from 'react-hook-form';
-import {yupResolver} from '@hookform/resolvers/yup';
-import * as yup from 'yup';
-import {useEffect, useState} from "react";
+/* components/auth/forgotPassword/OTPCodeFP.tsx */
+"use client";
 
-const formSchema = yup.object({
-    code: yup
-        .string()
-        .required('code is required'),
-});
+import { Button, Input } from "antd";
+import { Controller, useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import { useEffect, useState } from "react";
+import { toastError, toastSuccess } from "@/lib/toast";
+import { useVerifyRecoveryCode, useSendPasswordRecoveryCode } from "@/hooks/auth/auth";
 
-type FormValues = yup.InferType<typeof formSchema>;
+const schema = yup.object({ code: yup.string().required() });
+type FormValues = yup.InferType<typeof schema>;
 
-export default function OTPCodeFP() {
-
+export default function OTPCodeFP({
+                                      email,
+                                      onSuccess,
+                                      onBack,
+                                  }: {
+    email: string;
+    onSuccess: (code: string) => void;
+    onBack: () => void;
+}) {
     const [timer, setTimer] = useState(120);
-
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setTimer((prev) => (prev > 0 ? prev - 1 : 0));
-        }, 1000);
-        return () => clearInterval(interval);
-    }, []);
-
-    const formatTime = (seconds: number) => {
-        const mins = Math.floor(seconds / 60);
-        const secs = seconds % 60;
-        return `${mins}:${secs.toString().padStart(2, '0')}`;
-    };
-
-    const {control, handleSubmit, formState: {errors}} = useForm<FormValues>({
-        resolver: yupResolver(formSchema),
+    const { control, handleSubmit, formState: { errors } } = useForm<FormValues>({
+        resolver: yupResolver(schema),
     });
 
-    const onSubmit = (data: FormValues) => {
-        console.log(data)
+    /* hooks */
+    const { mutate: verifyCode, isPending } = useVerifyRecoveryCode();
+    const { mutate: resendCode } = useSendPasswordRecoveryCode();
+
+    const onSubmit = (v: FormValues) => {
+        verifyCode(
+            { email, recoveryCode: v.code },
+            {
+                onSuccess: () => {
+                    toastSuccess("Code verified!");
+                    onSuccess(v.code);
+                },
+                onError: (err) => toastError("The Recovery Code is not Valid"),
+            },
+        );
     };
 
-    const handleResendCode = () =>{
-        setTimer(120)
-    }
+    /* timer */
+    useEffect(() => {
+        const id = setInterval(() => setTimer((t) => Math.max(t - 1, 0)), 1000);
+        return () => clearInterval(id);
+    }, []);
+
+    const format = (s: number) =>
+        `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
+
+    const handleResend = () => {
+        resendCode({ email }, { onSuccess: () => toastSuccess("Code resent!") });
+        setTimer(120);
+    };
+
     return (
         <div>
             <form onSubmit={handleSubmit(onSubmit)}>
@@ -68,19 +84,20 @@ export default function OTPCodeFP() {
                                 type="link"
                                 disabled={timer > 0}
                                 className={`!text-[1rem] ${timer === 0 ? '!text-brandBlue-darkest' : '!text-brandGray'} hover:!text-brandBlue-dark`}
-                                onClick={handleResendCode}
+                                onClick={handleResend}
                             >
                                 Resend Code
                             </Button>
                             <div>
                             <span className="text-brandBlue p-3">
-                                {`${formatTime(timer)}`}
+                                {`${format(timer)}`}
                             </span>
                             </div>
                         </div>
                     </div>
 
                     <Button
+                        loading={isPending}
                         htmlType="submit"
                         size="large"
                         type="primary"

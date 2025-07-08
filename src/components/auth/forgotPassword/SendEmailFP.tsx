@@ -1,28 +1,40 @@
-"use client"
-import { Input, Button } from 'antd';
-import { Controller, useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
-import {ForgotPasswordProps} from "@/types/types";
+/* components/auth/forgotPassword/SendEmailFP.tsx */
+"use client";
 
-const formSchema = yup.object({
-    email: yup
-        .string()
-        .email('Please enter a valid email')
-        .required('Email is required'),
+import { Input, Button } from "antd";
+import { Controller, useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import { toastSuccess, toastError } from "@/lib/toast";
+import { useSendPasswordRecoveryCode } from "@/hooks/auth/auth";
+
+const schema = yup.object({
+    email: yup.string().email().required(),
 });
+type FormValues = yup.InferType<typeof schema>;
 
-type FormValues = yup.InferType<typeof formSchema>;
-
-export default function SendEmailFP({ step, setStep }: ForgotPasswordProps) {
+export default function SendEmailFP({
+                                        onSuccess,
+                                    }: {
+    onSuccess: (email: string) => void;
+}) {
     const { control, handleSubmit, formState: { errors } } = useForm<FormValues>({
-        resolver: yupResolver(formSchema),
+        resolver: yupResolver(schema),
     });
 
-    const onSubmit = (data: FormValues) => {
-        console.log(data)
-        console.log(step)
-        setStep("code")
+    const { mutate: sendCode, isPending } = useSendPasswordRecoveryCode();
+
+    const onSubmit = (v: FormValues) => {
+        sendCode(
+            { email: v.email },
+            {
+                onSuccess: () => {
+                    toastSuccess("Recovery code sent!");
+                    onSuccess(v.email);
+                },
+                onError: (e) => toastError(e.message),
+            },
+        );
     };
 
     return (
@@ -50,6 +62,7 @@ export default function SendEmailFP({ step, setStep }: ForgotPasswordProps) {
                     </div>
 
                     <Button
+                        loading={isPending}
                         htmlType="submit"
                         size="large"
                         type="primary"

@@ -256,6 +256,31 @@ export interface ConfirmEmailParams {
     token: string;
 }
 
+// --- Password Recovery / Change -------------------------------------------
+
+/** POST /api/Auth/SendPasswordRecoveryCode */
+export interface SendPasswordRecoveryCodePayload {
+    email: string;
+}
+
+/** POST /api/Auth/IsPasswordRecoveryCodeValid */
+export interface VerifyRecoveryCodePayload {
+    email: string;
+    recoveryCode: string;
+}
+
+/** POST /api/Auth/RecoveryPassword */
+export interface RecoverPasswordPayload {
+    email: string;
+    password: string;
+    recoveryCode: string;
+}
+
+/** POST /api/Auth/ChangePassword */
+export interface ChangePasswordPayload {
+    currentPassword: string;
+    newPassword: string;
+}
 
 
 

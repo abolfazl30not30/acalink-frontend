@@ -2,9 +2,10 @@
     import Credentials from "next-auth/providers/credentials";
     import Google from "next-auth/providers/google";
 
-    const backend = process.env.BACKEND_URL!;
+    const backend = process.env.NEXT_PUBLIC_BACKEND_URL!;
 
     const handler = NextAuth({
+
         providers: [
 
             Credentials({
@@ -48,15 +49,17 @@
 
             /* ───────────── GOOGLE via ASP.NET backend ───────────── */
             Google({
-                clientId: process.env.GOOGLE_CLIENT_ID!,
-                clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-                authorization: `${backend}/api/Auth/GoogleLogin`,
+                clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
+                clientSecret: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_SECRET!,
+                authorization: `https://localhost:5000/api/Auth/GoogleLogin`,
                 async profile(_, tokens) {
                     // ASP.NET will redirect Google OAuth → /GoogleResponseLogin?code=...
+                    console.log(tokens.code)
                     const res = await fetch(
-                        `${backend}/api/Auth/GoogleResponseLogin?code=${tokens.code}`
+                        `https://localhost:5000/api/Auth/GoogleResponseLogin?code=${tokens.code}`
                     );
                     const data = await res.json();
+                    console.log(data)
                     return {
                         id: data.userId,
                         email: data.email,
