@@ -3,7 +3,7 @@
    ---------------------------------------------------------- */
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import {
     Input,
     Table,
@@ -22,66 +22,81 @@ import {
 import { AiOutlineDelete } from "react-icons/ai";
 import { MdOutlineMarkEmailUnread } from "react-icons/md";
 import { useRouter } from "next/navigation";
-import type { ColumnsType } from "antd/es/table";
-import type { Ticket, TicketMode } from "@/types/types";
 
-import { useGetTicketSearchModes } from "@/hooks/ticket/useGetTicketSearchModes";
-import { useGetTickets }          from "@/hooks/ticket/useGetTickets";
-import { useStarTicket }          from "@/hooks/ticket/useStarTicket";
-import { useDeleteTicket }        from "@/hooks/ticket/useDeleteTicket";
-import {toastError} from "@/lib/toast";
+import type {
+    ColumnsType,
+    TablePaginationConfig,
+    SorterResult,
+} from "antd/es/table/interface";
+
+import type { MessageSummary } from "@/types/types";
+
+import {
+    useGetMessageSearchModes,
+    useGetAllMessages,
+    useStarMessage,
+    useDeleteMessage,
+} from "@/hooks/message/message";
+import { toastError } from "@/lib/toast";
 import MoreDropdownMenu from "@/components/panel/messages/MoreDropdownMenu";
-import type { GetProps } from 'antd';
-
 
 const { Search } = Input;
-type SearchProps = GetProps<typeof Input.Search>;
+
 export default function MessagesPage() {
     /* ───────── state ───────── */
-    const [mode,   setMode]   = useState<TicketMode | null>(null);
-    const [search, setSearch] = useState("");
-    const [page,   setPage]   = useState(1);
+    const [modeId, setModeId] = useState<number | null>(null);
+    const [search, setSearch] = useState<string>("");
+    const [page, setPage] = useState<number>(1);
+    const [sortByDesc, setSortByDesc] = useState<boolean>(true);
     const pageSize = 10;
 
-    /* ───────── queries ─────── */
-    const { data: modes }   = useGetTicketSearchModes();
-    const router            = useRouter();
-    const { data :rawTickets, isLoading } = useGetTickets({
+    /* ───────── queries ───────── */
+    const { data: modes, isLoading: modesLoading } = useGetMessageSearchModes();
+    const router = useRouter();
+
+    useEffect(() => {
+        if (!modesLoading && modes && modeId === null) {
+            setModeId(modes[0].messageSearchModeId);
+        }
+    }, [modesLoading, modes, modeId]);
+
+    const { data: rawMessages, isLoading: msgsLoading } = useGetAllMessages({
+        Content: search || undefined,
+        Mode: modeId ?? undefined,
+        SortByDesc: sortByDesc,
         pageSize,
         pageNumber: page,
-        message: search || undefined,
-        mode:    mode?.ticketSearchModeId,
     });
-    const tickets: Ticket[] = Array.isArray(rawTickets) ? rawTickets : [];
-    /* actions */
-    const star = useStarTicket();
-    const del  = useDeleteTicket();
+    const messages: MessageSummary[] = rawMessages ?? [];
 
-    /* dropdown menu list */
+    const star = useStarMessage();
+    const del = useDeleteMessage();
+
     const menuItems = useMemo(
-        () => (modes ?? []).map((m) => ({
-            key: String(m.ticketSearchModeId),
-            label: m.name,
-        })),
-        [modes]
+        () =>
+            (modes ?? []).map((m) => ({
+                key: String(m.messageSearchModeId),
+                label: m.name,
+            })),
+        [modes],
     );
 
     const onMenuClick = ({ key }: { key: string }) => {
-        const sel = modes?.find((m) => String(m.ticketSearchModeId) === key);
-        setMode(sel ?? null);
+        setModeId(Number(key));
         setPage(1);
     };
-    const onSearch: SearchProps["onSearch"] = (value) => {
+
+    const onSearch = (value: string) => {
         setSearch(value.trim());
         setPage(1);
-    }
+    };
 
     /* ───────── table columns ───────── */
-    const columns: ColumnsType<Ticket> = [
+    const columns: ColumnsType<MessageSummary> = [
         {
-            title: "Professor",
-            dataIndex: "professorName",
-            key: "prof",
+            title: "From",
+            dataIndex: "senderName",
+            key: "sender",
             render: (txt, rec) => (
                 <div className="flex items-center gap-2">
                     {!rec.isRead && <GoDotFill className="text-brandBlue-darkest" />}
@@ -92,9 +107,9 @@ export default function MessagesPage() {
             ),
         },
         {
-            title: "Last message",
-            dataIndex: "lastReplyMessage",
-            key: "msg",
+            title: "Message",
+            dataIndex: "content",
+            key: "content",
             render: (txt) => (
                 <span className="text-brandGray-darkest line-clamp-1">{txt}</span>
             ),
@@ -108,44 +123,37 @@ export default function MessagesPage() {
           {new Date(txt).toLocaleString()}
         </span>
             ),
-            sorter: (a, b) =>
-                new Date(a.creationDateTime).getTime() -
-                new Date(b.creationDateTime).getTime(),
+            sorter: true,
         },
         {
             title: "Action",
-            key: "act",
+            key: "action",
             render: (_, rec) => (
                 <div className="flex gap-3">
-                    {/* star / un-star */}
                     <Tooltip title={rec.isStarred ? "Unstar" : "Star"}>
                         <button
                             onClick={() =>
-                                star.mutate(rec.ticketId, {
+                                star.mutate(rec.messageId, {
                                     onError: () => toastError("Could not update"),
                                 })
                             }
                             className="text-lg text-brandGray-light hover:text-yellow-400"
                         >
-                            {rec.isStarred ? (
-                                <GoStarFill className="text-yellow-400" />
-                            ) : (
-                                <GoStar />
-                            )}
+                            {rec.isStarred ? <GoStarFill className="text-yellow-400" /> : <GoStar />}
                         </button>
                     </Tooltip>
 
-                    {/* delete with confirmation */}
                     <Popconfirm
                         title="Delete message?"
                         placement="topRight"
                         okText="Delete"
                         okType="danger"
                         onConfirm={() =>
-                            del.mutate(rec.ticketId, {
+                            del.mutate(rec.messageId, {
                                 onError: () => toastError("Could not delete"),
                             })
-                        }>
+                        }
+                    >
                         <Tooltip title="Delete">
                             <button className="text-lg text-brandGray-light hover:text-brandRed">
                                 <AiOutlineDelete />
@@ -153,10 +161,9 @@ export default function MessagesPage() {
                         </Tooltip>
                     </Popconfirm>
 
-                    {/* read / unread → go to detail */}
                     <Tooltip title="Open conversation">
                         <button
-                            onClick={() => router.push(`/panel/messages/${rec.ticketId}`)}
+                            onClick={() => router.push(`/panel/messages/${rec.threadId}`)}
                             className="text-lg text-brandGray-light hover:text-brandBlue"
                         >
                             {rec.isRead ? <GoRead /> : <MdOutlineMarkEmailUnread />}
@@ -167,13 +174,30 @@ export default function MessagesPage() {
         },
     ];
 
+    /* ───────── table change ───────── */
+    const handleTableChange = (
+        pagination: TablePaginationConfig,
+        _filters: any,
+        sorter: SorterResult<MessageSummary> | SorterResult<MessageSummary>[],
+    ) => {
+        if (!Array.isArray(sorter) && sorter.order) {
+            setSortByDesc(sorter.order === "descend");
+        }
+        if (pagination.current) {
+            setPage(pagination.current);
+        }
+    };
+
     /* ───────── render ───────── */
-    if (isLoading)
+    if (modesLoading || msgsLoading || modeId === null) {
         return (
             <div className="flex justify-center py-12">
                 <Spin size="large" />
             </div>
         );
+    }
+
+    const currentMode = modes!.find((m) => m.messageSearchModeId === modeId);
 
     return (
         <>
@@ -181,41 +205,36 @@ export default function MessagesPage() {
                 <Dropdown
                     menu={{ items: menuItems, selectable: true, onClick: onMenuClick }}
                     trigger={["click"]}
-                    disabled={!modes}
                 >
-                    <span className="text-brandBlue-darkest text-lg cursor-pointer flex items-center">{mode?.name ?? "Inbox"} <DownOutlined className="ml-1" /></span>
+          <span className="text-brandBlue-darkest text-lg cursor-pointer flex items-center">
+            {currentMode?.name} <DownOutlined className="ml-1" />
+          </span>
                 </Dropdown>
 
-
                 <div className="flex gap-3">
-                    <div className="w-full md:w-64">
-                        <Search
-                            allowClear
-                            placeholder="Search messages..."
-                            defaultValue={search}
-                            onSearch={onSearch}
-                            className="w-full md:w-64"
-                        />
-                    </div>
-                    <div>
-                        <MoreDropdownMenu/>
-                    </div>
+                    <Search
+                        allowClear
+                        placeholder="Search messages..."
+                        defaultValue={search}
+                        onSearch={onSearch}
+                        className="w-full md:w-64"
+                    />
+                    <MoreDropdownMenu />
                 </div>
-
-
             </div>
 
-            <Table<Ticket>
+            <Table<MessageSummary>
                 columns={columns}
-                dataSource={tickets}
-                rowKey="ticketId"
+                dataSource={messages}
+                rowKey="messageId"
                 pagination={{
                     current: page,
                     pageSize,
-                    onChange: p => setPage(p),
+                    onChange: (p) => setPage(p),
                     hideOnSinglePage: true,
                 }}
-                rowClassName={r => (!r.isRead ? "bg-blue-50" : "")}
+                onChange={handleTableChange}
+                rowClassName={(r) => (!r.isRead ? "bg-blue-50" : "")}
                 scroll={{ x: true }}
             />
         </>

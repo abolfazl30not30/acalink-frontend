@@ -283,6 +283,55 @@ export interface ChangePasswordPayload {
     newPassword: string;
 }
 
+// Message Thread Item
+export interface MessageThreadItem {
+    threadId: string;
+    messageId: number;
+    professorId: number;
+    studentId: number;
+    senderName: string;
+    receiverName: string;
+    creationDateTime: string;
+    isStarred: boolean;
+    isRead: boolean;
+    canReply: boolean;
+    content: string;
+    file: string | null;
+}
+
+// Message Summary (for GetAll)
+export interface MessageSummary {
+    threadId: string;
+    messageId: number;
+    professorId: number;
+    studentId: number;
+    senderName: string;
+    receiverName: string;
+    content: string;
+    creationDateTime: string;
+    isStarred: boolean;
+    isRead: boolean;
+}
+
+// Query params for GetAll
+export interface GetAllMessagesQuery {
+    Content?: string;
+    Mode?: number;
+    SortByDesc?: boolean;
+    pageSize?: number;
+    pageNumber?: number;
+}
+
+// Payload for sending a message
+export interface SendMessagePayload {
+    formData: FormData;
+}
+
+// Message search modes
+export interface SearchMode {
+    messageSearchModeId: number;
+    name: string;
+}
 
 
 

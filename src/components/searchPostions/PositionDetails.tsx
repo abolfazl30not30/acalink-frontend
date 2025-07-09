@@ -56,8 +56,8 @@ const PositionDetails: React.FC<{ data: Position }> = ({ data }) => {
                 </div>
 
                 {/* Meta info */}
-                <div className="flex flex-col gap-5 mt-6">
-                    <div className="flex gap-20">
+                <div className="flex flex-col  gap-5 mt-6">
+                    <div className="flex flex-col md:flex-row gap-5 md:gap-20">
                         <div className="text-brandGray-darkest flex gap-2 items-center">
                             <MdLocationPin className="text-xl" />
                             <span>{countryName}{cityName ? `, ${cityName}` : ""}</span>
@@ -75,17 +75,17 @@ const PositionDetails: React.FC<{ data: Position }> = ({ data }) => {
                         </div>
                     </div>
 
-                    <div className="flex gap-10">
+                    <div className="flex flex-col md:flex-row gap-5  md:gap-10">
                         <div className="text-brandGray-darkest flex gap-2 items-center">
                             <MdOutlineAccessTimeFilled className="text-xl" />
                             <span>Deadline:</span>
                             <span className="text-brandGray">{formatDate(endDateTime)}</span>
                         </div>
-                        <div className="text-brandGray-darkest flex gap-2 items-center">
+                        <div className="ml-6 md:ml-0 text-brandGray-darkest flex gap-2 items-center">
                             <span>Start date:</span>
                             <span className="text-brandGray">{formatDate(startDateTime)}</span>
                         </div>
-                        <Tag color={hasFund ? "green" : undefined}>
+                        <Tag className="!px-5 !py-1 w-20" color={hasFund ? "green" : undefined}>
                             {hasFund ? "Funded" : "Unfunded"}
                         </Tag>
                     </div>

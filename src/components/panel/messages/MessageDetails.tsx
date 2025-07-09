@@ -13,20 +13,16 @@ import {
     Tooltip,
 } from "antd";
 import {
-    StarOutlined,
-    StarFilled,
-    DeleteOutlined,
-    MailOutlined,
     UserOutlined,
 } from "@ant-design/icons";
 import { MdOutlineAttachFile } from "react-icons/md";
 import { useRouter } from "next/navigation";
 
-import { useGetTicket }     from "@/hooks/ticket/useGetTicket";
-import { useStarTicket }    from "@/hooks/ticket/useStarTicket";
-import { useDeleteTicket }  from "@/hooks/ticket/useDeleteTicket";
-import ReplyMessageModal    from "./ReplyMessageModal";
+import { useGetThread, useStarMessage, useDeleteMessage } from "@/hooks/message/message";
+import ReplyMessageModal from "./ReplyMessageModal";
 import { toastError, toastSuccess } from "@/lib/toast";
+import {GoStar, GoStarFill} from "react-icons/go";
+import {AiOutlineDelete} from "react-icons/ai";
 
 interface Props {
     ticketId: string | number;
@@ -37,28 +33,31 @@ const profAvatar =
 const stuAvatar =
     "https://api.dicebear.com/7.x/initials/svg?seed=you&backgroundColor=FFB703&fontColor=ffffff";
 
+
 const MessageDetails: React.FC<Props> = ({ ticketId }) => {
+
     const router = useRouter();
 
-    /* main query */
     const {
-        data: ticket,
+        data: thread,
         isLoading,
         refetch,
-    } = useGetTicket(ticketId);
+    } = useGetThread(String(ticketId));
+
+    const root = thread?.[0];
 
     /* mutations */
-    const star = useStarTicket();
-    const del  = useDeleteTicket();
+    const star = useStarMessage();
+    const del = useDeleteMessage();
 
-    /* reply modal */
+
     const [replyOpen, setReplyOpen] = useState(false);
 
-    /* make a ready-to-render thread */
-    const thread = useMemo(() => {
-        if (!ticket) return [];
-        return (ticket.ticketReplyResults ?? []).map((r, idx) => {
-            const isProf = !!r.professorId;
+
+    const body = useMemo(() => {
+        if (!thread) return null;
+        return thread.map((r, idx) => {
+            const isProf = Boolean(r.professorId);
             return (
                 <div
                     key={idx}
@@ -67,26 +66,21 @@ const MessageDetails: React.FC<Props> = ({ ticketId }) => {
                     <Avatar
                         size={48}
                         src={isProf ? profAvatar : stuAvatar}
-                        icon={!isProf && <UserOutlined />}
+                        icon={!isProf ? <UserOutlined /> : undefined}
                         className="flex-shrink-0"
                     />
-
                     <div className="flex-1">
                         <div className="flex justify-between items-center">
                             <h4 className="font-semibold text-brandBlack">
-                                {isProf ? ticket.professorName : "You"}
+                                {isProf ? root?.senderName : "You"}
                             </h4>
                         </div>
-
                         <div
                             className={`mt-2 rounded-lg px-6 py-4 ${
                                 isProf ? "bg-transparent" : "bg-gray-50 border"
                             }`}
                         >
-                            <p className="whitespace-pre-line text-brandGray-darkest">
-                                {r.message}
-                            </p>
-
+                            <p className="whitespace-pre-line text-brandGray-darkest">{r.content}</p>
                             {r.file && (
                                 <a
                                     href={r.file}
@@ -94,7 +88,8 @@ const MessageDetails: React.FC<Props> = ({ ticketId }) => {
                                     rel="noopener noreferrer"
                                     className="mt-4 inline-flex items-center gap-2 text-brandBlue-darkest font-medium"
                                 >
-                                    <MdOutlineAttachFile /> {r.file.split("/").pop() || "Attachment"}
+                                    <MdOutlineAttachFile />{" "}
+                                    {r.file.split("/").pop() || "Attachment"}
                                 </a>
                             )}
                         </div>
@@ -102,10 +97,9 @@ const MessageDetails: React.FC<Props> = ({ ticketId }) => {
                 </div>
             );
         });
-    }, [ticket]);
+    }, [thread, root]);
 
-    /* loading */
-    if (isLoading || !ticket) {
+    if (isLoading || !root) {
         return (
             <div className="flex justify-center py-16">
                 <Spin size="large" />
@@ -113,94 +107,81 @@ const MessageDetails: React.FC<Props> = ({ ticketId }) => {
         );
     }
 
-    /* helpers */
+    /* handlers */
     const handleStar = () =>
-        star.mutate(ticket.ticketId, {
-            onSuccess: () => {
-                toastSuccess(ticket.isStarred ? "Un-starred" : "Starred");
-                refetch();
+        star.mutate(
+            root.messageId,
+            {
+                onSuccess: () => {
+                    toastSuccess(root.isStarred ? "Un-starred" : "Starred");
+                    refetch();
+                },
+                onError: () => toastError("Could not update"),
             },
-            onError: () => toastError("Could not update"),
-        });
+        );
 
     const handleDelete = () =>
-        del.mutate(ticket.ticketId, {
-            onSuccess: () => {
-                toastSuccess("Deleted");
-                router.replace("/panel/messages"); // back to list
+        del.mutate(
+            root.messageId,
+            {
+                onSuccess: () => {
+                    toastSuccess("Deleted");
+                    router.replace("/panel/messages");
+                },
+                onError: () => toastError("Could not delete"),
             },
-            onError: () => toastError("Could not delete"),
-        });
+        );
 
     return (
         <>
-            {/* ─── Ticket header (first message) ─── */}
+            {/* header */}
             <div className="flex items-start">
                 <Avatar size={48} icon={<UserOutlined />} className="!mr-4" />
-
                 <div className="flex-1">
                     <div className="flex justify-between">
-                        <h3 className="font-semibold text-lg">{ticket.professorName}</h3>
-
-                        <div className="flex items-center gap-4 text-gray-400">
-              <span className="text-xs">
-                {new Date(ticket.creationDateTime).toLocaleString()}
-              </span>
-
-                            {/* star / delete / reply */}
-                            <Tooltip title={ticket.isStarred ? "Un-star" : "Star"}>
+                        <h3 className="font-semibold text-lg">{root.senderName}</h3>
+                        <div className="flex items-center gap-2 text-gray-500"><span className="text-xs">{new Date(root.creationDateTime).toLocaleString()}</span>
+                            <Tooltip title={root.isStarred ? "Un-star" : "Star"}>
                                 <Button
                                     type="text"
                                     icon={
-                                        ticket.isStarred ? (
-                                            <StarFilled className="text-yellow-400" />
+                                        root.isStarred ? (
+                                            <GoStarFill className="!text-yellow-400 text-lg"/>
                                         ) : (
-                                            <StarOutlined />
+                                            <GoStar className="text-lg !text-brandGray"/>
                                         )
                                     }
                                     onClick={handleStar}
                                 />
                             </Tooltip>
-
                             <Popconfirm
-                                title="Delete ticket?"
+                                title="Delete message?"
                                 okText="Delete"
                                 okButtonProps={{ danger: true }}
                                 onConfirm={handleDelete}
                             >
-                                <Button type="text" danger icon={<DeleteOutlined />} />
+                                <Button type="text" danger icon={<AiOutlineDelete className='text-lg' />} />
                             </Popconfirm>
-
-                            <Tooltip title="Reply">
-                                <Button
-                                    type="text"
-                                    icon={<MailOutlined className="text-brandBlue-darkest" />}
-                                    onClick={() => setReplyOpen(true)}
-                                    disabled={!ticket.canReply}
-                                />
-                            </Tooltip>
                         </div>
                     </div>
-
-                    {/* professor first message */}
                     <p className="mt-3 leading-7 text-[0.9rem] text-gray-700">
-                        {ticket.lastReplyMessage}
+                        {root.content}
                     </p>
                 </div>
             </div>
 
             <Divider className="my-6" />
 
-            {/* ─── whole conversation thread ─── */}
-            {thread}
+            {/* conversation */}
+            {body}
 
-            {/* ─── footer action ─── */}
+            {/* footer */}
             <div className="flex justify-end">
                 <Button
-                    disabled={!ticket.canReply}
+                    disabled={!root.canReply}
                     onClick={() => setReplyOpen(true)}
                     type="primary"
-                    className="!rounded-lg !bg-brandBlue-darkest hover:!bg-brandBlue-dark hover:!text-white"
+                    className="!px-7  !rounded-lg !bg-transparent !border-1 !border-brandBlue-darkest !text-brandBlue-darkest hover:!bg-brandBlue-darkest hover:!text-white font-bold"
                 >
                     Reply
                 </Button>
@@ -209,7 +190,7 @@ const MessageDetails: React.FC<Props> = ({ ticketId }) => {
             {/* reply modal */}
             {replyOpen && (
                 <ReplyMessageModal
-                    ticketId={ticket.ticketId}
+                    ticketId={root.threadId}
                     open={replyOpen}
                     onClose={() => setReplyOpen(false)}
                 />

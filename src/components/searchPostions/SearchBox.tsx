@@ -43,19 +43,17 @@ const SearchBox: React.FC = () => {
                 </Suspense>
             </div>
             <div className="mt-6">
-                <div className="overflow-x-auto ">
-                    <div className="inline-flex space-x-3 px-4">
-                        <div className="shrink-0"><ProgramDropdown/></div>
-                        <div className="shrink-0"><FundingDropdownDrawer/></div>
-                        <div className="shrink-0"><LocationDropdownDrawer pageSize={20}/></div>
-                        <div className="shrink-0">
-                            <UniversityDropdownDrawer pageSize={10}/>
-                        </div>
-                        <div className="shrink-0">
-                            <DepartmentDropdownDrawer pageSize={10}/>
-                        </div>
-                        <div className="shrink-0"><DeadlineDropdown/></div>
+                <div className="grid grid-cols-2 md:flex gap-3 md:px-4">
+                    <div className="shrink-0"><ProgramDropdown/></div>
+                    <div className="shrink-0"><FundingDropdownDrawer/></div>
+                    <div className="shrink-0"><LocationDropdownDrawer pageSize={20}/></div>
+                    <div className="shrink-0">
+                        <UniversityDropdownDrawer pageSize={10}/>
                     </div>
+                    <div className="shrink-0">
+                        <DepartmentDropdownDrawer pageSize={10}/>
+                    </div>
+                    <div className="shrink-0"><DeadlineDropdown/></div>
                 </div>
             </div>
 
