@@ -52,4 +52,6 @@
 .ant-upload-select{
     width: 100%;
 }
+.ant-tabs-nav-list       { width: 100% !important; }
+.ant-tabs-tab            { flex: 1 1 50% !important; justify-content: center; }
 

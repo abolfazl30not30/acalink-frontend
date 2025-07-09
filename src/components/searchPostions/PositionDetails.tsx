@@ -1,18 +1,26 @@
+/* -----------------------------------------------------------
+   src/components/searchPostions/PositionDetails.tsx
+   ----------------------------------------------------------- */
 "use client";
 
-import React, {useState} from "react";
-import { IoBookmarkOutline, IoSend } from "react-icons/io5";
+import React, { useState } from "react";
+import {IoBookmarkOutline, IoSend, IoBookmark} from "react-icons/io5";
 import {
     MdLocationPin,
     MdOutlineApartment,
     MdOutlineAccessTimeFilled,
 } from "react-icons/md";
 import { FaBuilding } from "react-icons/fa6";
-import { Button, Divider, Tag } from "antd";
+import { Button, Divider, Tag, Spin } from "antd";
 import MoreDropdownMenuPosition from "@/components/searchPostions/MoreDropdownMenuPosition";
-import {Position} from "@/types/types";
+import type { Position } from "@/types/types";
 import PositionApplyModal from "@/components/searchPostions/apply/PositionApplyModal";
-import {useHasApplied} from "@/hooks/positionApply/positionApply";
+import { useHasApplied } from "@/hooks/positionApply/positionApply";
+import { useSession } from "next-auth/react";
+import {
+    useIsBookmark,
+    useToggleBookmark,
+} from "@/hooks/positions/positions";
 
 const formatDate = (iso: string): string => {
     const d = new Date(iso);
@@ -39,28 +47,56 @@ const PositionDetails: React.FC<{ data: Position }> = ({ data }) => {
     } = data;
 
     const [applyOpen, setApplyOpen] = useState(false);
-    const { data: alreadyApplied, isLoading: applyLoading } = useHasApplied(positionId);
+    const { data: alreadyApplied, isLoading: applyLoading } =
+        useHasApplied(positionId);
+
+    const { status } = useSession();
+
+    const {
+        data: isBookmarked,
+        isLoading: bookmarkLoading,
+    } = useIsBookmark(positionId);
+    const toggle = useToggleBookmark();
+
+    const handleToggle = () => {
+        toggle.mutate(positionId);
+    };
 
     return (
         <>
             <div className="px-12 py-7 flex flex-col gap-2">
                 {/* Header */}
-                <div className="flex justify-between">
+                <div className="flex justify-between items-center">
                     <h4 className="text-2xl font-[500]">{title}</h4>
-                    <div className="flex gap-2">
-                        <button className="text-brandGray-darkest text-[2rem]">
-                            <IoBookmarkOutline />
-                        </button>
-                        <MoreDropdownMenuPosition />
+                    <div className="flex gap-2 items-center">
+                        {status === "authenticated" && (
+                            <button
+                                onClick={handleToggle}
+                                disabled={bookmarkLoading || toggle.isPending}
+                                className="text-brandGray-darkest text-[2rem] flex items-center"
+                            >
+                                {bookmarkLoading || toggle.isPending ? (
+                                    <Spin size="small" />
+                                ) : isBookmarked ? (
+                                    <IoBookmark/>
+                                ) : (
+                                    <IoBookmarkOutline />
+                                )}
+                            </button>
+                        )}
+                        <MoreDropdownMenuPosition positionId={positionId} />
                     </div>
                 </div>
 
                 {/* Meta info */}
-                <div className="flex flex-col  gap-5 mt-6">
+                <div className="flex flex-col gap-5 mt-6">
                     <div className="flex flex-col md:flex-row gap-5 md:gap-20">
                         <div className="text-brandGray-darkest flex gap-2 items-center">
                             <MdLocationPin className="text-xl" />
-                            <span>{countryName}{cityName ? `, ${cityName}` : ""}</span>
+                            <span>
+                {countryName}
+                                {cityName ? `, ${cityName}` : ""}
+              </span>
                         </div>
                         <div className="text-brandGray-darkest flex gap-2 items-center">
                             <MdOutlineApartment className="text-xl" />
@@ -75,17 +111,24 @@ const PositionDetails: React.FC<{ data: Position }> = ({ data }) => {
                         </div>
                     </div>
 
-                    <div className="flex flex-col md:flex-row gap-5  md:gap-10">
+                    <div className="flex flex-col md:flex-row gap-5 md:gap-10">
                         <div className="text-brandGray-darkest flex gap-2 items-center">
                             <MdOutlineAccessTimeFilled className="text-xl" />
                             <span>Deadline:</span>
-                            <span className="text-brandGray">{formatDate(endDateTime)}</span>
+                            <span className="text-brandGray">
+                {formatDate(endDateTime)}
+              </span>
                         </div>
                         <div className="ml-6 md:ml-0 text-brandGray-darkest flex gap-2 items-center">
                             <span>Start date:</span>
-                            <span className="text-brandGray">{formatDate(startDateTime)}</span>
+                            <span className="text-brandGray">
+                {formatDate(startDateTime)}
+              </span>
                         </div>
-                        <Tag className="!px-5 !py-1 w-20" color={hasFund ? "green" : undefined}>
+                        <Tag
+                            className="!px-5 !py-1 w-20"
+                            color={hasFund ? "green" : undefined}
+                        >
                             {hasFund ? "Funded" : "Unfunded"}
                         </Tag>
                     </div>
@@ -114,8 +157,8 @@ const PositionDetails: React.FC<{ data: Position }> = ({ data }) => {
                         <h4>{professorName}</h4>
                     </div>
                     <p className="text-brandGray">
-                        Please apply only through AcaLink. Direct emails to the professor may not be
-                        reviewed.
+                        Please apply only through AcaLink. Direct emails to the professor
+                        may not be reviewed.
                     </p>
 
                     <div className="text-brandBlack flex flex-col gap-3">
@@ -124,7 +167,12 @@ const PositionDetails: React.FC<{ data: Position }> = ({ data }) => {
                     </div>
                 </div>
             </div>
-            <PositionApplyModal open={applyOpen} onClose={() => setApplyOpen(false)} positionId={positionId} />
+
+            <PositionApplyModal
+                open={applyOpen}
+                onClose={() => setApplyOpen(false)}
+                positionId={positionId}
+            />
         </>
     );
 };

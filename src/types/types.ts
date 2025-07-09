@@ -96,6 +96,7 @@ export interface Position {
     hasFund: boolean;
     professorName: string;
 }
+
 export interface PaginationInfo {
     totalPage: number;
     pageSize: number;
@@ -116,6 +117,22 @@ export interface SearchParams {
     UniversityDepartmentIds?: string;
     EndDateTime?: string;
     Sort?: "1" | "2" | "3";
+}
+
+/** New for bookmarks endpoint: same response shape as /search */
+export interface BookmarksResponse extends PositionsResponse {}
+
+/** Payloads */
+export type NotInterestedPayload = number; // just the positionId
+export interface ReportPositionPayload {
+    type: number;
+    positionId: number;
+    explanation: string;
+}
+
+export interface ReportPositionType {
+    reportPositionTypeId: number;
+    name: string;
 }
 
 // src/types/profile.ts
