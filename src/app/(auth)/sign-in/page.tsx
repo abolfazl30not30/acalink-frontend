@@ -58,8 +58,7 @@ export default function Auth() {
     const handleGoogleSignIn = async () => {
         try {
             setGoogleLoading(true);
-            await signIn("google", { redirect:false });
-            router.replace("/");
+            await signIn("google", {callbackUrl:"/",redirect:true });
         } catch (err: any) {
             toastError(err.message || "Google sign-in failed");
             setGoogleLoading(false);
