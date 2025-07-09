@@ -1,107 +1,131 @@
-import React from 'react';
-import { IoBookmarkOutline } from "react-icons/io5";
-import { MdLocationPin } from "react-icons/md";
-import { MdOutlineApartment } from "react-icons/md";
-import { FaBuilding } from "react-icons/fa6";
-import { MdOutlineAccessTimeFilled } from "react-icons/md";
-import { IoSend } from "react-icons/io5";
-import {Button, Divider} from "antd";
-import MoreDropdownMenuPosition from "@/components/searchPostions/MoreDropdownMenuPosition";
+"use client";
 
-const PositionDetails: React.FC = () => {
+import React, {useState} from "react";
+import { IoBookmarkOutline, IoSend } from "react-icons/io5";
+import {
+    MdLocationPin,
+    MdOutlineApartment,
+    MdOutlineAccessTimeFilled,
+} from "react-icons/md";
+import { FaBuilding } from "react-icons/fa6";
+import { Button, Divider, Tag } from "antd";
+import MoreDropdownMenuPosition from "@/components/searchPostions/MoreDropdownMenuPosition";
+import {Position} from "@/types/types";
+import PositionApplyModal from "@/components/searchPostions/apply/PositionApplyModal";
+import {useHasApplied} from "@/hooks/positionApply/positionApply";
+
+const formatDate = (iso: string): string => {
+    const d = new Date(iso);
+    return d.toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+    });
+};
+
+const PositionDetails: React.FC<{ data: Position }> = ({ data }) => {
+    const {
+        positionId,
+        title,
+        description,
+        countryName,
+        cityName,
+        universityName,
+        universityDepartmentName,
+        startDateTime,
+        endDateTime,
+        hasFund,
+        professorName,
+    } = data;
+
+    const [applyOpen, setApplyOpen] = useState(false);
+    const { data: alreadyApplied, isLoading: applyLoading } = useHasApplied(positionId);
 
     return (
-        <div className="px-12 py-7 flex flex-col gap-2">
-            <div className="flex justify-between">
-                <h4 className="text-2xl font-[500]">Position title</h4>
-                <div className="flex gap-2">
-                    <button className="text-brandGray-darkest text-[2rem]">
-                        <IoBookmarkOutline/>
-                    </button>
-                    <MoreDropdownMenuPosition/>
-                </div>
-            </div>
-            <div className="flex flex-col gap-5 mt-6">
-                <div className="flex gap-20">
-                    <div className="text-brandGray-darkest flex gap-2 items-center">
-                        <MdLocationPin className="text-xl"/>
-                        <span>Country</span>
-                    </div>
-                    <div className="text-brandGray-darkest flex gap-2 items-center">
-                        <MdOutlineApartment className="text-xl"/>
-                        <span>Institution</span>
+        <>
+            <div className="px-12 py-7 flex flex-col gap-2">
+                {/* Header */}
+                <div className="flex justify-between">
+                    <h4 className="text-2xl font-[500]">{title}</h4>
+                    <div className="flex gap-2">
+                        <button className="text-brandGray-darkest text-[2rem]">
+                            <IoBookmarkOutline />
+                        </button>
+                        <MoreDropdownMenuPosition />
                     </div>
                 </div>
-                <div className="flex gap-20">
-                    <div className="text-brandGray-darkest flex gap-2 items-center">
-                        <FaBuilding className="text-xl"/>
-                        <span>Department</span>
+
+                {/* Meta info */}
+                <div className="flex flex-col gap-5 mt-6">
+                    <div className="flex gap-20">
+                        <div className="text-brandGray-darkest flex gap-2 items-center">
+                            <MdLocationPin className="text-xl" />
+                            <span>{countryName}{cityName ? `, ${cityName}` : ""}</span>
+                        </div>
+                        <div className="text-brandGray-darkest flex gap-2 items-center">
+                            <MdOutlineApartment className="text-xl" />
+                            <span>{universityName}</span>
+                        </div>
+                    </div>
+
+                    <div className="flex gap-20">
+                        <div className="text-brandGray-darkest flex gap-2 items-center">
+                            <FaBuilding className="text-xl" />
+                            <span>{universityDepartmentName}</span>
+                        </div>
+                    </div>
+
+                    <div className="flex gap-10">
+                        <div className="text-brandGray-darkest flex gap-2 items-center">
+                            <MdOutlineAccessTimeFilled className="text-xl" />
+                            <span>Deadline:</span>
+                            <span className="text-brandGray">{formatDate(endDateTime)}</span>
+                        </div>
+                        <div className="text-brandGray-darkest flex gap-2 items-center">
+                            <span>Start date:</span>
+                            <span className="text-brandGray">{formatDate(startDateTime)}</span>
+                        </div>
+                        <Tag color={hasFund ? "green" : undefined}>
+                            {hasFund ? "Funded" : "Unfunded"}
+                        </Tag>
+                    </div>
+
+                    <div className="mt-5">
+                        <Button
+                            size="large"
+                            type="primary"
+                            className="!px-5"
+                            loading={applyLoading}
+                            disabled={alreadyApplied}
+                            onClick={() => setApplyOpen(true)}
+                        >
+                            {!alreadyApplied && <IoSend />}
+                            <span>{alreadyApplied ? "Applied" : "Apply"}</span>
+                        </Button>
                     </div>
                 </div>
-                <div className="flex gap-10">
-                    <div className="text-brandGray-darkest flex gap-2 items-center">
-                        <MdOutlineAccessTimeFilled className="text-xl"/>
-                        <span>Deadline : </span>
-                        <span className='text-brandGray'>Sep 12, 2025</span>
+
+                <Divider />
+
+                {/* Professor & Description */}
+                <div className="flex flex-col gap-4">
+                    <div className="text-brandBlack flex gap-1">
+                        <span>Posted by:</span>
+                        <h4>{professorName}</h4>
                     </div>
-                    <div className="text-brandGray-darkest flex gap-2 items-center">
-                        <span>Start date : </span>
-                        <span className='text-brandGray'>Sep 12, 2025</span>
-                    </div>
-                    <div>
-                        <span className="text-[#595959] text-sm rounded-full px-3 py-1 bg-brandGray-lightest">Funded</span>
-                    </div>
-                </div>
-                <div className='mt-5'>
-                    <Button size="large" type="primary" className="!px-5">
-                        <IoSend />
-                        <span>Apply</span>
-                    </Button>
-                </div>
-            </div>
-            <Divider />
-            <div className="flex flex-col gap-4 ">
-                <div className="text-brandBlack flex gap-1">
-                    <span>Posted by:</span>
-                    <h4>Professor Dan Norman</h4>
-                </div>
-                <div>
-                    <p className="text-brandGray">Please apply only through AcaLink. Direct emails to the professor may not be reviewed. </p>
-                </div>
-                <div className="text-brandBlack flex flex-col gap-3">
-                    <h5 className="text-xl font-[500]">
-                        Description
-                    </h5>
-                    <p>
-                        Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nib euismod
-                        tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisienim ad minim veniam,
-                        quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo
-                        consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie
-                        consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto
-                        odio dignissim qui blandit  praesent luptatum zzril delenit augue duis dolore te feugait
-                        nulla Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nib
-                        tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisienim ad minim veniam,
-                        quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo
-                        consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie
-                        consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto
-                        odio dignissim qui blandit  praesent luptatum zzril delenit augue duis dolore te feugait
-                        nulla Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nib
-                        tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisienim ad minim veniam,
-                        quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo
-                        consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie
-                        consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto
-                        odio dignissim qui blandit  praesent luptatum zzril delenit augue duis dolore te feugait
-                        nulla Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nib
-                        tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisienim ad minim veniam,
-                        quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo
-                        consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie
-                        consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto
-                        odio dignissim qui blandit  praesent luptatum zzril delenit augue duis dolore te feugait
-                        nulla facilisi.h
+                    <p className="text-brandGray">
+                        Please apply only through AcaLink. Direct emails to the professor may not be
+                        reviewed.
                     </p>
+
+                    <div className="text-brandBlack flex flex-col gap-3">
+                        <h5 className="text-xl font-[500]">Description</h5>
+                        <p>{description}</p>
+                    </div>
                 </div>
             </div>
-        </div>
+            <PositionApplyModal open={applyOpen} onClose={() => setApplyOpen(false)} positionId={positionId} />
+        </>
     );
 };
 

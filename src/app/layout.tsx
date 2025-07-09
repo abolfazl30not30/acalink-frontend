@@ -2,10 +2,11 @@ import React from "react";
 import type {Metadata} from "next";
 import "../styles/globals.css";
 import {Roboto_Condensed} from 'next/font/google';
-import {AntdRegistry} from '@ant-design/nextjs-registry';
-import {ConfigProvider} from 'antd';
-import theme from '../utils/themConfigAnt';
 import '@ant-design/v5-patch-for-react-19';
+import {Providers} from "@/components/Providers";
+
+
+
 
 const robotoCondensed = Roboto_Condensed({
     subsets: ['latin'],
@@ -24,12 +25,10 @@ export default function RootLayout({
     return (
         <html lang="en">
         <body className={robotoCondensed.className}>
-        <AntdRegistry>
-            <ConfigProvider theme={theme}>
+            <Providers>
                 {children}
-            </ConfigProvider>
-        </AntdRegistry>
+            </Providers>
         </body>
         </html>
-);
+    );
 }

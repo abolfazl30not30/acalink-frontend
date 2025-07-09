@@ -17,6 +17,7 @@ const theme: ThemeConfig = {
             itemBg:"#F7FAFD"
         },
     },
+
 };
 
 export default theme;

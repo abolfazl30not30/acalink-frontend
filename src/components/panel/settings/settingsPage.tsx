@@ -1,132 +1,163 @@
 "use client";
-import React from "react";
-import {Button, Divider, Form, Radio, Switch, Table} from "antd";
 
-const SettingsPage = () => {
-    const notificationsData = [
-        {
-            key: '1',
-            feature: 'Recommended positions',
-            notifications: true,
-            email: true,
-        },
-        {
-            key: '2',
-            feature: 'Messages from professors',
-            notifications: true,
-            email: true,
-        },
-    ];
+import React, { useMemo } from "react";
+import { Button, Divider, Form, Radio, Switch, Table, Spin } from "antd";
+import { useGetSettings }     from "@/hooks/settings/useGetSettings";
+import { useUpdateSettings }  from "@/hooks/settings/useUpdateSettings";
+import { toastSuccess, toastError } from "@/lib/toast";
+import type { SettingsDTO }   from "@/types/types";
 
-    const notificationsColumns = [
+export default function SettingsPage() {
+    const { data, isLoading }  = useGetSettings();
+    const update               = useUpdateSettings();
+    const [form]               = Form.useForm<SettingsDTO>();
+
+    /** ─── prepare table rows once data is ready ─── */
+    const rows = useMemo(() => {
+        if (!data) return [];
+        return [
+            {
+                key : "rec",
+                feature : "Recommended positions",
+                notifications : data.isRecommendedPositionNotificationEnabled,
+                email        : data.isRecommendedPositionEmailEnabled,
+            },
+            {
+                key : "msg",
+                feature : "Messages from professors",
+                notifications : data.isMessagesFromProfessorsNotificationEnabled,
+                email        : data.isMessagesFromProfessorsEmailEnabled,
+            },
+        ];
+    }, [data]);
+
+    /** ─── table definition ─── */
+    const cols = [
         {
-            title: 'Feature',
-            dataIndex: 'feature',
-            key: 'feature',
-            className: '!text-brandGray-darkest text-base !text-center',
+            title: "Feature",
+            dataIndex: "feature",
+            key: "feature",
+            className: "!text-brandGray-darkest !text-center",
         },
         {
-            title: 'Notifications',
-            dataIndex: 'notifications',
-            key: 'notifications',
-            className: "!text-brandGray-darkest text-base !text-center",
-            render: (checked: boolean) => (
-                <Form.Item name="notifications" valuePropName="checked">
-                    <Switch
-                        checked={checked}
-                        className="bg-brandGray-light"
-                    />
+            title: "Notifications",
+            dataIndex: "notifications",
+            key: "notifications",
+            align: "center" as const,
+            render: (_: any, r: any) => (
+                <Form.Item
+                    name={["table", r.key, "notifications"]}
+                    valuePropName="checked"
+                    noStyle
+                >
+                    <Switch className="bg-brandGray-light" />
                 </Form.Item>
             ),
         },
         {
-            title: 'Email',
-            dataIndex: 'email',
-            key: 'email',
-            className: "!text-brandGray-darkest text-base !text-center",
-            render: (checked: boolean) => (
-                <div className="flex justify-center items-center">
-                    <Form.Item name="email" valuePropName="checked">
-                        <Switch
-                            checked={checked}
-                            className="bg-brandGray-light"
-                        />
-                    </Form.Item>
-                </div>
+            title: "Email",
+            dataIndex: "email",
+            key: "email",
+            align: "center" as const,
+            render: (_: any, r: any) => (
+                <Form.Item
+                    name={["table", r.key, "email"]}
+                    valuePropName="checked"
+                    noStyle
+                >
+                    <Switch className="bg-brandGray-light" />
+                </Form.Item>
             ),
         },
     ];
+
+    /** ─── submit → POST then refetch ─── */
+    const onFinish = (v: any) => {
+        const vals = v as {
+            table: {
+                rec: { notifications: boolean; email: boolean };
+                msg: { notifications: boolean; email: boolean };
+            };
+            profileVisibility: 0 | 1;
+        };
+
+        const body: SettingsDTO = {
+            isRecommendedPositionNotificationEnabled:
+            vals.table.rec.notifications,
+            isRecommendedPositionEmailEnabled: vals.table.rec.email,
+            isMessagesFromProfessorsNotificationEnabled:
+            vals.table.msg.notifications,
+            isMessagesFromProfessorsEmailEnabled: vals.table.msg.email,
+            profileVisibility: vals.profileVisibility,
+        };
+
+        update.mutate(body, {
+            onSuccess: () => toastSuccess("Settings saved"),
+            onError  : () => toastError("Could not save settings"),
+        });
+    };
+
+    if (isLoading || !data)
+        return (
+            <div className="flex justify-center py-20">
+                <Spin size="large" />
+            </div>
+        );
 
     return (
-        <div>
-            {/* Email Section */}
-            <div className="mb-8">
-                <h2 className="text-brandBlue text-xl font-semibold mb-2">
-                    fatemeh.behzadppoor79@gmail.com
-                </h2>
-            </div>
+        <Form
+            form={form}
+            initialValues={{
+                table: rows.reduce((acc: any, r: any) => {
+                    acc[r.key] = {
+                        notifications: r.notifications,
+                        email: r.email,
+                    };
+                    return acc;
+                }, {}),
+                profileVisibility: data.profileVisibility,
+            }}
+            onFinish={onFinish}
+            layout="vertical"
+        >
+            {/* ───────── Email (read-only) ───────── */}
+            <h2 className="text-brandBlue text-xl font-semibold mb-6">
+                {/** put your auth email here if available */}
+            </h2>
 
-            {/* Notifications Section */}
-            <div className="mb-8">
-                <h3 className="text-brandBlack text-lg font-medium mb-4">Notifications</h3>
-                <div className="space-y-4">
-                    <div className="flex flex-col gap-4">
-                        <span className="text-brandGray">Manage communication and notifications:</span>
-                        <div className="flex justify-center">
-                            <div className="w-4/5">
-                                <Table
-                                    size="small"
-                                    dataSource={notificationsData}
-                                    columns={notificationsColumns}
-                                    pagination={false}
-                                    bordered
-                                    className=""
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            {/* ───────── Notifications ───────── */}
+            <h3 className="text-brandBlack text-lg mb-4">Notifications</h3>
+            <Table
+                dataSource={rows}
+                columns={cols}
+                pagination={false}
+                bordered
+                size="small"
+                className="md:w-4/5 mx-auto mb-8"
+            />
 
-            <Divider className="!border-brandGray-lightest"/>
+            <Divider className="!border-brandGray-lightest" />
 
-            {/* Privacy Settings */}
-            <div className="mb-8">
-                <h3 className="text-brandBlack text-lg font-medium mb-4">Privacy settings</h3>
-                <p className="text-brandGray mb-4">Profile visibility:</p>
-                <Form.Item>
-                    <Radio.Group className="flex flex-col gap-3">
-                        <Radio value="public" className="text-brandBlack">
-                            Public to professors
-                        </Radio>
-                        <Radio value="private" className="text-brandBlack">
-                            Private
-                        </Radio>
-                    </Radio.Group>
-                </Form.Item>
-            </div>
+            {/* ───────── Privacy ───────── */}
+            <h3 className="text-brandBlack text-lg mb-4">Privacy settings</h3>
+            <Form.Item name="profileVisibility">
+                <Radio.Group className="flex flex-col gap-3">
+                    <Radio value={0}>Public to professors</Radio>
+                    <Radio value={1}>Private</Radio>
+                </Radio.Group>
+            </Form.Item>
 
-            <Divider className="!border-brandGray-lightest"/>
+            <Divider className="!border-brandGray-lightest" />
 
-            {/* Account Section */}
-            <div className="mb-8">
-                <h3 className="text-brandBlack text-lg font-medium mb-6">Account</h3>
-                <div className="flex flex-row gap-4">
-                    <Button
-                        danger
-                        className="!py-4 !px-10 !text-brandRed !border-brandRed hover:!border-red-600 hover:!text-red-700">
-                        Delete account
-                    </Button>
-                    <Button
-                        className="!py-4 !px-10"
-                        color="primary" variant="outlined"
-                    >
-                        Set password
-                    </Button>
-                </div>
-            </div>
-        </div>
+            {/* ───────── Save Button ───────── */}
+            <Button
+                type="primary"
+                htmlType="submit"
+                loading={update.isPending}
+                className="!px-10"
+            >
+                Save
+            </Button>
+        </Form>
     );
-};
-
-export default SettingsPage;
+}

@@ -1,15 +1,42 @@
-"use client"
-import React, {useEffect, useState} from "react";
-import {Avatar, Button, Checkbox, Form, Input, Select, Tag, Upload} from 'antd';
-import {Controller, useForm} from 'react-hook-form';
-import {yupResolver} from '@hookform/resolvers/yup';
-import * as yup from 'yup';
-import {UploadOutlined} from '@ant-design/icons';
-import {IoAddOutline} from "react-icons/io5";
+"use client";
+
+import React, { useEffect, useState } from "react";
+import {
+    Avatar,
+    Button,
+    Checkbox,
+    Form,
+    Input,
+    Select,
+    Tag,
+    Upload,
+    Modal,
+} from "antd";
+import { IoAddOutline } from "react-icons/io5";
 import { FaFileLines } from "react-icons/fa6";
 import { AiOutlineDelete } from "react-icons/ai";
+import { UploadOutlined } from "@ant-design/icons";
+import { Controller, useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import Image from "next/image";
 
-const schema = yup.object().shape({
+/* custom UI pieces */
+import { CountrySelect } from "@/components/panel/profile/CountrySelect";
+import { UniversitySelect } from "@/components/panel/profile/UniversitySelect";
+import { DepartmentSelect } from "@/components/panel/profile/DepartmentSelect";
+import { MajorSelect } from "@/components/panel/profile/MajorSelect";
+import { DegreeSelect } from "@/components/panel/profile/DegreeSelect";
+
+
+/* profile I/O */
+import { useGetProfile } from "@/hooks/profile/useGetProfile";
+import { useUpdateProfile } from "@/hooks/profile/useUpdateProfile";
+import { toastError, toastSuccess } from "@/lib/toast";
+import {MdOutlineRemoveRedEye} from "react-icons/md";
+
+/* ───────────────── validation schema ─────────────────────── */
+const schema = yup.object({
     email: yup.string().email().required(),
     firstName: yup.string().required(),
     lastName: yup.string().required(),
@@ -20,378 +47,437 @@ const schema = yup.object().shape({
     department: yup.string().required(),
     major: yup.string().required(),
     applyFor: yup.array().optional(),
-    cv: yup.mixed().required(),
-    skills: yup.array().min(2).max(4).optional(),
+    cv: yup.mixed().optional(),
+    skills: yup.array().of(yup.string().trim().required()).min(2).max(4),
 });
 
 type FormValues = yup.InferType<typeof schema>;
 
-const initialSkills = ['Skill 1', 'Skill 2', 'Skill 3', 'Skill 4'];
-
-const ProfileForm = () => {
-    const condition = false
-    const {control, handleSubmit,setValue, watch} = useForm<FormValues>({
+/* ───────────────── component ─────────────────────────────── */
+const ProfileForm: React.FC = () => {
+    /* RHF setup */
+    const {
+        control,
+        handleSubmit,
+        setValue,
+        watch,
+        reset,
+        resetField,
+        formState: { isSubmitting },
+    } = useForm<FormValues>({
         resolver: yupResolver(schema),
-        defaultValues: {
-            skills: []
-        }
+        defaultValues: { skills: [] },
     });
 
-    const skills = watch('skills') || [];
-    const availableSkills = initialSkills.filter(skill => !skills.includes(skill));
+    /* ─── profile fetch -> hydrate default values ─── */
+    const { data: profile } = useGetProfile();
 
-    const handleAddSkill = (skill: string) => {
-        if (skill && skills.length < 4) {
-            setValue('skills', [...skills, skill]);
+    /**
+     * Helpers & state to manage server‑side avatar/CV that may be present *before*
+     * the user changes anything. We treat them separately from the File objects
+     * that come from <Upload/> so we can still send the correct flags during
+     * submission (e.g. delete existing avatar without uploading a new one).
+     */
+    const [initialAvatar, setInitialAvatar] = useState<string | null>(null);
+    const [initialCv, setInitialCv] = useState<string | null>(null);
+
+    const [avatarFile, setAvatarFile] = useState<File | null>(null);
+    const [avatarDeleted, setAvatarDeleted] = useState(false);
+
+    const [cvFile, setCvFile] = useState<File | null>(null);
+    const [cvDeleted, setCvDeleted] = useState(false);
+
+    /* helper – turn nullable numbers → undefined | string */
+    const id = (v: number | null | undefined) =>
+        v === null || v === undefined ? undefined : String(v);
+
+    useEffect(() => {
+        if (!profile) return;
+
+        /* hydrate form fields */
+        reset({
+            /* ─── plain text fields ─── */
+            email: profile.email ?? "",
+            firstName: profile.name ?? "",
+            lastName: profile.family ?? "",
+
+            /* ─── selects ─── */
+            country: id(profile.countryId),
+            gender:
+                profile.gender === 0
+                    ? "male"
+                    : profile.gender === 1
+                        ? "female"
+                        : undefined,
+            degree: id(profile.universityDegree),
+            university: id(profile.universityId),
+            department: id(profile.universityDepartmentId),
+            major: id(profile.universityMajorId),
+
+            /* ─── checkbox group ─── */
+            applyFor:
+                profile.intendToApplyForUniversityDegree !== null
+                    ? [String(profile.intendToApplyForUniversityDegree)]
+                    : [],
+
+            /* ─── skills ─── */
+            skills: (profile.skills ?? []).map((s) => String(s.title)),
+        });
+
+        setInitialAvatar(profile.avatar ?? null);
+        setInitialCv(profile.cv ?? null);
+        setAvatarDeleted(false);
+        setCvDeleted(false);
+        setAvatarFile(null);
+        setCvFile(null);
+
+    }, [profile,reset]);
+
+    /* ─── dependent selects ─── */
+    const selectedUniversity = watch("university");
+    useEffect(() => {
+        resetField("department");
+    }, [selectedUniversity, resetField]);
+
+    /* ─── avatar handlers ─── */
+    const beforeAvatar = (file: File) => {
+        setAvatarFile(file);
+        setAvatarDeleted(false);
+        return false;
+    };
+
+    const removeAvatar = () => {
+        /**
+         * If an avatar *file* was chosen in this session just forget it. If the
+         * avatar came from the server, mark it for deletion. Either way, clear
+         * the preview.
+         */
+        if (avatarFile) {
+            setAvatarFile(null);
+        } else if (initialAvatar) {
+            setAvatarDeleted(true);
+            setInitialAvatar(null);
         }
     };
 
-    const handleRemoveSkill = (removedSkill: string) => {
-        setValue('skills', skills.filter(skill => skill !== removedSkill));
+    /* ─── CV handlers ─── */
+    const beforeCV = (file: File) => {
+        setCvFile(file);
+        setCvDeleted(false);
+        return false;
     };
 
-    const [countries, setCountries] = useState([]);
-    useEffect(() => {
-        fetch('/data/countries.json')
-            .then((res) => res.json())
-            .then((data) => setCountries(data))
-            .catch((error) => console.error('Error fetching countries:', error));
-    }, []);
+    const removeCv = () => {
+        if (cvFile) {
+            setCvFile(null);
+        } else if (initialCv) {
+            setCvDeleted(true);
+            setInitialCv(null);
+        }
+    };
 
-    const onSubmit = (data: FormValues) => console.log(data);
+    const [skillInput, setSkillInput] = useState("");
+    const skills = watch("skills") ?? [];
 
+    const addSkill = () => {
+        const title = skillInput.trim();
+        if (!title) return;
+        if (skills.includes(title)) return;        // جلوگیری از تکرار
+        if (skills.length >= 4) return;            // حداکثر ۴ مورد
+        setValue("skills", [...skills, title]);
+        setSkillInput("");
+    };
+
+    const removeSkill = (title: string) =>
+        setValue("skills", skills.filter((s) => s !== title));
+
+    const [previewOpen, setPreviewOpen] = useState(false);
+
+    /* ─── mutation ─── */
+    const updateProfile = useUpdateProfile();
+
+    /* ─── submit ─── */
+    const onSubmit = async (v: FormValues) => {
+        const fd = new FormData();
+
+        /** Avatar **/
+        if (avatarFile) {
+            fd.append("Avatar", avatarFile);
+        }
+        fd.append("IsAvatarDeleted", String(avatarDeleted));
+
+        /** CV **/
+        if (cvFile) {
+            fd.append("CV", cvFile);
+        }
+        fd.append("IsCVDeleted", String(cvDeleted));
+
+        /* other fields */
+        fd.append("Name", v.firstName);
+        fd.append("Family", v.lastName);
+        fd.append("CountryId", v.country);
+        fd.append("Gender", v.gender === "male" ? "0" : "1");
+        fd.append("UniversityId", v.university);
+        fd.append("UniversityDegree", v.degree);
+        fd.append("UniversityDepartmentId", v.department);
+        fd.append("UniversityMajorId", v.major);
+
+        if (v.applyFor?.length) {
+            fd.append("IntendToApplyForUniversityDegree", v.applyFor[0]);
+        }
+
+        if (v.skills?.length) {
+            v.skills.forEach((title) => fd.append("SkillTitles", title));
+        }
+
+        try {
+            await updateProfile.mutateAsync({ formData: fd });
+            toastSuccess("Profile saved");
+            /* On success, treat uploaded media as the new initial state */
+            if (avatarFile) {
+                setInitialAvatar(URL.createObjectURL(avatarFile));
+                setAvatarFile(null);
+            }
+            if (cvFile) {
+                setInitialCv(cvFile.name);
+                setCvFile(null);
+            }
+            setAvatarDeleted(false);
+            setCvDeleted(false);
+        } catch (err) {
+            toastError((err as Error)?.message || "Could not save profile, try again.");
+        }
+    };
+
+    /* ─── RENDER ─── */
     return (
-        <Form
-            layout="vertical"
-            onFinish={handleSubmit(onSubmit)}
-            className="mx-auto"
-        >
-            <div className="flex flex-col md:flex-row items-center  mb-8 gap-10">
-                <Upload
-                    name="avatar"
-                    listType="picture-circle"
-                    showUploadList={false}
-                    className="block"
-                >
-                    <Avatar
-                        size={100}
-                        className="!bg-[#0000000A] border-2 border-brandBlue">
-                        <div className="flex text-brandGray-darkest flex-col justify-center items-center">
-                            <IoAddOutline/>
-                            <span className='text-sm'>Profile Photo</span>
-                        </div>
-                    </Avatar>
+        <Form layout="vertical" onFinish={handleSubmit(onSubmit)} className="mx-auto">
+            {/* ───────── Avatar + email line ───────── */}
+            <div className="flex flex-col md:flex-row items-center mb-8 gap-10">
+                <div>
+                    {/* Priorities: 1) chosen File, 2) existing avatar URL, 3) empty uploader */}
+                    {avatarFile ? (
+                        <AvatarPreview
+                            src={URL.createObjectURL(avatarFile)}
+                            onPreviewClick={() => setPreviewOpen(true)}
+                            onRemove={removeAvatar}
+                        />
+                    ) : initialAvatar && !avatarDeleted ? (
+                        <AvatarPreview
+                            src={initialAvatar}
+                            onPreviewClick={() => setPreviewOpen(true)}
+                            onRemove={removeAvatar}
+                        />
+                    ) : (
+                        <Upload
+                            name="avatar"
+                            listType="picture-circle"
+                            showUploadList={false}
+                            beforeUpload={beforeAvatar}
+                            onRemove={removeAvatar}
+                        >
+                            <Avatar size={100} className="!bg-[#0000000A] border-2 border-brandBlue">
+                                <div className="flex flex-col items-center justify-center text-brandGray-darkest">
+                                    <IoAddOutline />
+                                    <span className="text-sm">Profile Photo</span>
+                                </div>
+                            </Avatar>
+                        </Upload>
+                    )}
 
-                </Upload>
-                <div className="flex items-center">
-                    <h3 className="text-brandBlue text-xl">fatemeh.behzadppoor79@gmail.com</h3>
+                    {/* big modal preview (works for both URL & File) */}
+                    <Modal open={previewOpen} footer={null} onCancel={() => setPreviewOpen(false)}>
+                        {avatarFile ? (
+                            <Image alt="avatar preview" width={500} height={500} src={URL.createObjectURL(avatarFile)} className="w-full" />
+                        ) : initialAvatar ? (
+                            <Image alt="avatar preview"  width={500} height={500} src={initialAvatar} className="w-full" />
+                        ) : null}
+                    </Modal>
                 </div>
+
+                <h3 className="text-brandBlue text-xl">{profile?.email}</h3>
             </div>
 
-            <div className="mb-6">
-                <h3 className="text-brandBlack text-lg mb-4">Info</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Controller
-                        name="firstName"
-                        control={control}
-                        render={({field, fieldState: {error}}) => (
-                            <Form.Item
-                                validateStatus={error ? "error" : ""}
-                                help={error?.message}
-                            >
-                                <Input
-                                    {...field}
-                                    size="large"
-                                    variant="filled"
-                                    placeholder="First Name"
-                                    className="bg-gray-50"
-                                />
-                            </Form.Item>
-                        )}
-                    />
-                    <Controller
-                        name="lastName"
-                        control={control}
-                        render={({field, fieldState: {error}}) => (
-                            <Form.Item
-                                validateStatus={error ? "error" : ""}
-                                help={error?.message}
-                            >
-                                <Input
-                                    {...field}
-                                    size="large"
-                                    variant="filled"
-                                    placeholder="Last Name"
-                                    className="bg-gray-50"
-                                />
-                            </Form.Item>
-                        )}
-                    />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Controller
-                        name="country"
-                        control={control}
-                        render={({field, fieldState: {error}}) => (
-                            <Form.Item
-                                validateStatus={error ? "error" : ""}
-                                help={error?.message}
-                            >
-                                <Select
-                                    {...field}
-                                    showSearch
-                                    size="large"
-                                    variant="filled"
-                                    placeholder="Country"
-                                    className="bg-gray-50"
-                                    options={countries}
-                                >
-                                </Select>
-                            </Form.Item>
-                        )}
-                    />
-                    <Controller
-                        name="gender"
-                        control={control}
-                        render={({field, fieldState: {error}}) => (
-                            <Form.Item
-                                validateStatus={error ? "error" : ""}
-                                help={error?.message}
-                            >
-                                <Select
-                                    {...field}
-                                    size="large"
-                                    variant="filled"
-                                    placeholder="Gender"
-                                    className="bg-gray-50"
-                                >
-                                    <Select.Option value="male">Male</Select.Option>
-                                    <Select.Option value="female">Female</Select.Option>
-                                </Select>
-                            </Form.Item>
-                        )}
-                    />
-                </div>
-            </div>
-
-            <div className="mb-6">
-                <h3 className="text-brandBlack text-lg mb-4">Highest level of education</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Controller
-                        name="degree"
-                        control={control}
-                        render={({field, fieldState: {error}}) => (
-                            <Form.Item
-                                validateStatus={error ? "error" : ""}
-                                help={error?.message}
-                            >
-                                <Select
-                                    {...field}
-                                    size="large"
-                                    variant="filled"
-                                    placeholder="Degree"
-                                >
-                                    <Select.Option value="associate">{'Associate\'s'}</Select.Option>
-                                    <Select.Option value="bachelor">{'Bachelor\'s'}</Select.Option>
-                                    <Select.Option value="master">{'Master\'s'}</Select.Option>
-                                    <Select.Option value="phd">Doctorate</Select.Option>
-                                    <Select.Option value="diploma">Diploma</Select.Option>
-                                    <Select.Option value="certificate">Certificate</Select.Option>
-                                </Select>
-                            </Form.Item>
-                        )}
-                    />
-                    <Controller
-                        name="university"
-                        control={control}
-                        render={({field, fieldState: {error}}) => (
-                            <Form.Item
-                                validateStatus={error ? "error" : ""}
-                                help={error?.message}
-                            >
-                                <Select
-                                    {...field}
-                                    size="large"
-                                    variant="filled"
-                                    placeholder="University"
-                                >
-                                    <Select.Option value="associate">Shahid Beheshti University</Select.Option>
-                                </Select>
-                            </Form.Item>
-                        )}
-                    />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Controller
-                        name="department"
-                        control={control}
-                        render={({field, fieldState: {error}}) => (
-                            <Form.Item
-                                validateStatus={error ? "error" : ""}
-                                help={error?.message}
-                            >
-                                <Select
-                                    {...field}
-                                    size="large"
-                                    variant="filled"
-                                    placeholder="Department"
-                                >
-                                    <Select.Option value="Computer">Faculty of Computer</Select.Option>
-                                </Select>
-                            </Form.Item>
-                        )}
-                    />
-                    <Controller
-                        name="major"
-                        control={control}
-                        render={({field, fieldState: {error}}) => (
-                            <Form.Item
-                                validateStatus={error ? "error" : ""}
-                                help={error?.message}
-                            >
-                                <Select
-                                    {...field}
-                                    size="large"
-                                    variant="filled"
-                                    placeholder="Major"
-                                >
-                                    <Select.Option value="ce">Computer engineering</Select.Option>
-                                </Select>
-                            </Form.Item>
-                        )}
-                    />
-                </div>
-            </div>
-
-            <div className="mb-6">
-                <h3 className="text-brandBlack text-lg mb-4">Intend to apply for</h3>
+            {/* ───────── Info section ───────── */}
+            <h3 className="text-brandBlack text-lg mb-4">Info</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Controller
-                    name="applyFor"
+                    name="firstName"
                     control={control}
-                    render={({field}) => (
-                        <Checkbox.Group {...field} className="grid grid-cols-2 gap-4">
-                            {['Bachelor’s', 'Master’s', 'Doctorate', 'Postdoc', 'Other'].map((option) => (
-                                <Checkbox
-                                    key={option}
-                                    value={option.toLowerCase()}
-                                    className="border-gray-300"
-                                >
-                                    {option}
-                                </Checkbox>
-                            ))}
-                        </Checkbox.Group>
+                    render={({ field, fieldState: { error } }) => (
+                        <Form.Item validateStatus={error ? "error" : ""} help={error?.message}>
+                            <Input {...field} size="large" variant="filled" placeholder="First name" />
+                        </Form.Item>
+                    )}
+                />
+                <Controller
+                    name="lastName"
+                    control={control}
+                    render={({ field, fieldState: { error } }) => (
+                        <Form.Item validateStatus={error ? "error" : ""} help={error?.message}>
+                            <Input {...field} size="large" variant="filled" placeholder="Last name" />
+                        </Form.Item>
                     )}
                 />
             </div>
 
-            <div className="mb-6">
-                <h3 className="text-brandBlack text-lg mb-4">CV</h3>
-                <div>
-                    {condition ? (
-                        <div className="md:w-1/2 w-full border border-brandGray-lighter rounded py-2 px-3">
-                            <div className="flex justify-between items-center">
-                                <div className="flex items-center gap-5">
-                                    <div>
-                                        <div className="bg-[#F5F9FC] rounded p-2 text-brandBlue-darkest text-xl">
-                                            <FaFileLines/>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <span className="text-[1.1rem]">
-                                            Cv.pdf
-                                        </span>
-                                    </div>
-                                </div>
-                                <button className="text-brandGray-light text-xl hover:text-brandRed">
-                                    <AiOutlineDelete />
-                                </button>
+            {/* country / gender */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Controller
+                    name="country"
+                    control={control}
+                    render={({ field, fieldState: { error } }) => (
+                        <Form.Item validateStatus={error ? "error" : ""} help={error?.message}>
+                            <CountrySelect {...field} allowClear size="large" variant="filled" />
+                        </Form.Item>
+                    )}
+                />
+                <Controller
+                    name="gender"
+                    control={control}
+                    render={({ field, fieldState: { error } }) => (
+                        <Form.Item validateStatus={error ? "error" : ""} help={error?.message}>
+                            <Select {...field} size="large" variant="filled" placeholder="Gender">
+                                <Select.Option value="male">Male</Select.Option>
+                                <Select.Option value="female">Female</Select.Option>
+                            </Select>
+                        </Form.Item>
+                    )}
+                />
+            </div>
+
+            {/* ───────── Education section ───────── */}
+            <h3 className="text-brandBlack text-lg mb-4">Highest level of education</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Controller
+                    name="degree"
+                    control={control}
+                    render={({ field, fieldState: { error } }) => (
+                        <Form.Item validateStatus={error ? "error" : ""} help={error?.message}>
+                            <DegreeSelect {...field} allowClear size="large" variant="filled" placeholder="Degree" />
+                        </Form.Item>
+                    )}
+                />
+                <Controller
+                    name="university"
+                    control={control}
+                    render={({ field, fieldState: { error } }) => (
+                        <Form.Item validateStatus={error ? "error" : ""} help={error?.message}>
+                            <UniversitySelect {...field} allowClear size="large" variant="filled" />
+                        </Form.Item>
+                    )}
+                />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Controller
+                    name="department"
+                    control={control}
+                    render={({ field, fieldState: { error } }) => (
+                        <Form.Item validateStatus={error ? "error" : ""} help={error?.message}>
+                            <DepartmentSelect
+                                {...field}
+                                universityId={selectedUniversity}
+                                allowClear
+                                size="large"
+                                variant="filled"
+                            />
+                        </Form.Item>
+                    )}
+                />
+                <Controller
+                    name="major"
+                    control={control}
+                    render={({ field, fieldState: { error } }) => (
+                        <Form.Item validateStatus={error ? "error" : ""} help={error?.message}>
+                            <MajorSelect {...field} allowClear size="large" variant="filled" />
+                        </Form.Item>
+                    )}
+                />
+            </div>
+
+            {/* ───────── intend to apply for ───────── */}
+            <h3 className="text-brandBlack text-lg mb-4">Intend to apply for</h3>
+            <Controller
+                name="applyFor"
+                control={control}
+                render={({ field }) => (
+                    <Checkbox.Group {...field} className="grid grid-cols-2 gap-4">
+                        {["Bachelor’s", "Master’s", "Doctorate", "Postdoc", "Other"].map((o, i) => (
+                            <Checkbox key={o} value={String(i)} className="border-gray-300">
+                                {o}
+                            </Checkbox>
+                        ))}
+                    </Checkbox.Group>
+                )}
+            />
+
+            {/* ───────── CV upload ───────── */}
+            <h3 className="text-brandBlack text-lg my-4">CV</h3>
+            {cvFile ? (
+                <CVPreview name={cvFile.name} onRemove={removeCv} />
+            ) : initialCv && !cvDeleted ? (
+                <CVPreview name={initialCv.split("/").pop() ?? "CV"} url={initialCv} onRemove={removeCv} />
+            ) : (
+                <Upload beforeUpload={beforeCV} accept=".doc,.docx,.pdf" maxCount={1}>
+                    <Button icon={<UploadOutlined />}>Upload CV</Button>
+                </Upload>
+            )}
+
+            {/* ───────── Skills ───────── */}
+            <h3 className="text-brandBlack text-lg mt-8 mb-2">
+                Skills & Interests <span className="text-brandGray">(Min 2, Max 4)</span>
+            </h3>
+            <Controller
+                name="skills"
+                control={control}
+                render={({ fieldState: { error } }) => (
+                    <Form.Item validateStatus={error ? "error" : ""} help={error?.message}>
+                        <div className="flex flex-col gap-2">
+                            <div className="flex gap-2">
+                                <Input
+                                    value={skillInput}
+                                    onChange={(e) => setSkillInput(e.target.value)}
+                                    onPressEnter={addSkill}
+                                    placeholder="Type skill title…"
+                                    size="large"
+                                    variant="filled"
+                                    className="flex-1"
+                                />
+                                <Button
+                                    type="primary"
+                                    onClick={addSkill}
+                                    disabled={!skillInput.trim() || skills.length >= 4}
+                                >
+                                    Add
+                                </Button>
+                            </div>
+
+                            {/* برچسب‌ها */}
+                            <div className="flex flex-wrap gap-2">
+                                {skills.map((title) => (
+                                    <Tag
+                                        key={title}
+                                        closable
+                                        onClose={() => removeSkill(title)}
+                                        className="!px-4 !py-2 !rounded-full
+                         !bg-white !border-brandBlue-darkest !text-brandBlue-darkest"
+                                    >
+                                        {title}
+                                    </Tag>
+                                ))}
                             </div>
                         </div>
-                    ) : (
-                        <div className='flex gap-3'>
-                                <Controller
-                                    name="cv"
-                                    control={control}
-                                    render={({field, fieldState: {error}}) => (
-                                        <Form.Item
-                                            validateStatus={error ? "error" : ""}
-                                            help={error?.message}
-                                        >
-                                            <Upload
-                                                {...field}
-                                                beforeUpload={() => false}
-                                                accept=".doc,.docx,.pdf"
-                                                maxCount={1}
-                                            >
-                                                <Button
-                                                    color="primary" variant="outlined"
-                                                    icon={<UploadOutlined/>}
-                                                >
-                                                    Upload
-                                                </Button>
-                                            </Upload>
-                                        </Form.Item>
-                                    )}
-                                />
-                                <span className="mt-1 text-brandGray">DOC, DOCX, PDF (2MB)</span>
-                        </div>
-                    )}
-                </div>
-            </div>
+                    </Form.Item>
+                )}
+            />
 
-            <div className="mb-6">
-                <div className='flex gap-3 '>
-                    <h3 className="text-lg text-brandBlack mb-4">Skills & Interests</h3>
-                    <span className="mt-1 text-brandGray">(Min:2, Max:4)</span>
-                </div>
-                <div className="w-full md:w-1/2 ">
-                    <Controller
-                        name="skills"
-                        control={control}
-                        render={({fieldState: {error}}) => (
-                            <Form.Item
-                                validateStatus={error ? "error" : ""}
-                                help={error?.message}
-                            >
-                                <div className="flex flex-col gap-2">
-                                    <Select
-                                        value={null}
-                                        onChange={handleAddSkill}
-                                        size="large"
-                                        variant="filled"
-                                        options={availableSkills.map(skill => ({
-                                            label: skill,
-                                            value: skill
-                                        }))}
-                                        placeholder="+ Add skill"
-                                        className="w-48"
-                                        dropdownStyle={{padding: '8px'}}
-                                    />
-                                    <div className="flex flex-wrap gap-2">
-                                        {skills.map(skill => (
-                                            <Tag
-                                                closable
-                                                key={skill}
-                                                onClose={() => handleRemoveSkill(skill)}
-                                                className="!px-4 !py-2 !rounded-full !bg-white !border-brandBlue-darkest !text-brandBlue-darkest"
-                                            >
-                                                {skill}
-                                            </Tag>
-                                        ))}
-                                    </div>
-                                </div>
-                            </Form.Item>
-                        )}
-                    />
-                </div>
-            </div>
-
+            {/* ───────── Submit ───────── */}
             <Button
                 htmlType="submit"
-                className="!bg-brandBlue !text-white !px-10"
                 size="large"
+                type="primary"
+                loading={isSubmitting || updateProfile.isPending}
+                className="!px-10"
             >
                 Save
             </Button>
@@ -401,4 +487,40 @@ const ProfileForm = () => {
 
 export default ProfileForm;
 
+/**
+ * Reusable avatar preview with eye + trash actions so we don't repeat the same
+ * markup for both local File preview and existing URL preview.
+ */
+const AvatarPreview: React.FC<{
+    src: string;
+    onPreviewClick: () => void;
+    onRemove: () => void;
+}> = ({ src, onPreviewClick, onRemove }) => (
+    <div className="relative">
+        <Avatar size={100} src={src} className="border-2 border-brandBlue object-cover" />
+        <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 flex gap-2">
+            <Button shape="circle" size="small" icon={<MdOutlineRemoveRedEye />} onClick={onPreviewClick} />
+            <Button shape="circle" danger size="small" icon={<AiOutlineDelete />} onClick={onRemove} />
+        </div>
+    </div>
+);
 
+/**
+ * Simple wrapper to show a selected CV (either from server or local File) with a
+ * delete icon and optional link.
+ */
+const CVPreview: React.FC<{ name: string; url?: string; onRemove: () => void }> = ({ name, url, onRemove }) => (
+    <div className="md:w-1/2 border rounded py-2 px-3 flex justify-between items-center">
+        <div className="flex items-center gap-5">
+            <FaFileLines className="text-brandBlue-darkest text-2xl bg-[#F5F9FC] rounded p-2" />
+            {url ? (
+                <a href={url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                    {name}
+                </a>
+            ) : (
+                <span>{name}</span>
+            )}
+        </div>
+        <Button type="link" danger icon={<AiOutlineDelete />} onClick={onRemove} />
+    </div>
+);

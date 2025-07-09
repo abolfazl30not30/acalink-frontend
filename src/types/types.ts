@@ -28,3 +28,235 @@ export interface ReportModalProps {
     setIsModalOpen: (value: boolean) => void;
     onClose?: () => void;
 }
+
+// ─── User ────────────────────────────────────────────────────────────────
+export interface User {
+    id: string;
+    name: string;
+    email: string;
+    avatarUrl?: string;
+}
+
+export interface UpdateUserPayload {
+    name?: string;
+    email?: string;
+}
+
+
+// ─── University ────────────────────────────────────────────────────────────────
+export interface University {
+    universityId: string;
+    name: string;
+}
+
+export interface UniversityResponse {
+    data: University[];
+    total: number;
+    pageSize: number;
+    pageNumber: number;
+}
+
+export interface Department {
+    universityDepartmentId: number;
+    name: string;
+    universityName:string;
+}
+
+export interface Major {
+    universityMajorId: number;
+    name: string;
+}
+
+export interface Degree {
+    universityDegreeId: number;
+    name: string;
+}
+
+export interface Skill {
+    skillId: number;
+    name: string;
+}
+
+export interface Country {
+    countryId: number;
+    name: string;
+}
+
+// src/types/position.ts   (imported into your barrel if you like)
+export interface Position {
+    positionId: number;
+    title: string;
+    description: string;
+    countryName: string;
+    cityName: string;
+    universityName: string;
+    universityDepartmentName: string;
+    startDateTime: string;
+    endDateTime: string;
+    hasFund: boolean;
+    professorName: string;
+}
+export interface PaginationInfo {
+    totalPage: number;
+    pageSize: number;
+    pageNumber: number;
+}
+
+export interface PositionsResponse {
+    positions: Position[];
+    pagination: PaginationInfo;
+}
+
+export interface SearchParams {
+    Text?: string;
+    Programs?: string;
+    HasFund?: string;
+    CountryIds?: string;
+    UniversityIds?: string;
+    UniversityDepartmentIds?: string;
+    EndDateTime?: string;
+    Sort?: "1" | "2" | "3";
+}
+
+// src/types/profile.ts
+export interface ServerProfile {
+    avatar: string | null;
+    email: string;
+    name: string;
+    family: string;
+    countryId: number;
+    countryName: string;
+    gender: 0 | 1;
+    universityId: number;
+    universityName: string;
+    universityDegree: number;
+    universityDegreeName: string;
+    universityDepartmentId: number;
+    universityDepartmentName: string;
+    universityMajorId: number;
+    universityMajorName: string;
+    intendToApplyForUniversityDegree: number | null;
+    intendToApplyForUniversityDegreeName: string | null;
+    cv: string | null;
+    skills: { id: number; title: string }[];
+}
+export interface EditProfilePayload {
+    formData: FormData;
+}
+
+
+
+export enum NotificationType {
+    CompleteProfile     = 0,
+    HotMatch            = 1,
+    ApplicationSent     = 2,
+    RecommendedPosition = 3,
+    ApplicationViewed   = 4,
+}
+
+export interface NotificationItem {
+    notificationId: number;
+    title:          string;
+    description:    string;
+    type:           NotificationType;
+    metadata:       Record<string, unknown> | null;
+    isRead:         boolean;
+    creationDateTime: string;
+}
+
+export interface SettingsDTO {
+    isRecommendedPositionNotificationEnabled: boolean;
+    isRecommendedPositionEmailEnabled:        boolean;
+    isMessagesFromProfessorsNotificationEnabled: boolean;
+    isMessagesFromProfessorsEmailEnabled:        boolean;
+    /** 0 = Public, 1 = Private */
+    profileVisibility: 0 | 1;
+}
+
+export interface TicketReply {
+    professorId: number | null;
+    studentId:   number | null;
+    message:     string;
+    file:        string | null;
+}
+
+export interface Ticket {
+    ticketId:            number;
+    professorId:         number;
+    professorName:       string;
+    lastReplyMessage:    string;
+    creationDateTime:    string;
+    isStarred:           boolean;
+    isRead:              boolean;
+    canReply:            boolean;
+    ticketReplyResults?: TicketReply[];
+}
+
+export interface TicketMode {
+    ticketSearchModeId: number;
+    name:               string;
+}
+
+export interface TicketListParams {
+    pageSize:   number;
+    pageNumber: number;
+    message?:   string;
+    mode?:      number;
+}
+
+// --- PositionApply ---------------------------------------------------------
+
+export interface PositionApply {
+    positionApplyId: number;
+    positionId: number;
+    positionTitle: string;
+    countryName: string;
+    universityName: string;
+    status: number;
+    statusName: string;
+    creationDateTime: string;
+}
+
+
+export interface PositionApplyDocumentType {
+    positionApplyDocumentTypeId: number;
+    name: string;
+}
+
+
+
+export interface ApplyPositionPayload {
+    formData: FormData;
+}
+
+
+
+export interface GetPositionAppliesQuery {
+    pageSize?: number;
+    pageNumber?: number;
+}
+
+// --- Auth ----------------------------------------------------
+
+/** POST /api/Auth/Register */
+export interface RegisterPayload {
+    email: string;
+    password: string;
+    confirmPassword: string;
+}
+
+/** POST /api/Auth/SendConfirmationEmail */
+export interface SendConfirmationEmailPayload {
+    email: string;
+}
+
+/** GET /api/Auth/ConfirmEmail?Email=...&Token=... */
+export interface ConfirmEmailParams {
+    email: string;
+    token: string;
+}
+
+
+
+
+

@@ -1,100 +1,145 @@
-/* eslint-disable */
-"use client"
-import React, {useEffect, useState} from 'react';
-import {Badge, Button, Checkbox, Divider, Drawer, Popover} from 'antd';
-import {IoMdArrowDropdown} from "react-icons/io";
+
+"use client";
+import React, { useEffect, useState } from "react";
+import {
+    Badge,
+    Button,
+    Drawer,
+    Dropdown,
+    Radio,
+    type MenuProps,
+} from "antd";
+import { IoMdArrowDropdown } from "react-icons/io";
+import { useQueryState } from "@/hooks/useQueryState/useQueryState";
+
+
+
+const ITEMS = [
+    { key: "1", months: 1, label: "In 1 month" },
+    { key: "2", months: 3, label: "In 3 months" },
+    { key: "3", months: 6, label: "In 6 months" },
+] as const;
+
+type ItemKey = (typeof ITEMS)[number]["key"];
+
+/* helpers */
+const plusMonths = (m: number) => {
+    const d = new Date();
+    d.setMonth(d.getMonth() + m);
+    return d.toISOString();
+};
+const keyToDate = (k: ItemKey) => plusMonths(ITEMS.find((i) => i.key === k)!.months);
+const dateToKey = (iso?: string | null): ItemKey | undefined => {
+    if (!iso) return undefined;
+    const diffM =
+        (new Date(iso).getFullYear() - new Date().getFullYear()) * 12 +
+        new Date(iso).getMonth() -
+        new Date().getMonth();
+    if (diffM <= 1) return "1";
+    if (diffM <= 3) return "2";
+    if (diffM <= 6) return "3";
+    return undefined;
+};
+
+
 
 const DeadlineDropdownDrawer: React.FC = () => {
-    const [checkedItems, setCheckedItems] = useState<{ [key: string]: boolean }>({});
-    const [searchTerm, setSearchTerm] = useState("");
-    const [open, setOpen] = useState(false);
+    /* URL param sync */
+    const [queryDate, setQueryDate] = useQueryState<string>("EndDateTime");
+
+    const [selectedKey, setSelectedKey] = useState<ItemKey | undefined>(
+        dateToKey(queryDate)
+    );
+
+    /* back / forward sync  */
+    useEffect(() => setSelectedKey(dateToKey(queryDate)), [queryDate]);
+
+    /* responsive */
     const [isMobile, setIsMobile] = useState(false);
-
-    
-    const selectedCount = Object.values(checkedItems).filter(Boolean).length;
-
+    const [open, setOpen] = useState(false);
     useEffect(() => {
-        const handleResize = () => {
-            setIsMobile(window.innerWidth <= 768);
-        };
-        handleResize();
-        window.addEventListener("resize", handleResize);
-        return () => window.removeEventListener("resize", handleResize);
+        const resize = () => setIsMobile(window.innerWidth <= 768);
+        resize();
+        window.addEventListener("resize", resize);
+        return () => window.removeEventListener("resize", resize);
     }, []);
 
-    const handleCheckboxChange = (key: string) => {
-        setCheckedItems(prev => ({...prev, [key]: !prev[key]}));
+    /* handlers */
+    const applyKey = (k: ItemKey | undefined) => {
+        setSelectedKey(k);
+        k ? setQueryDate(keyToDate(k)) : setQueryDate(null);
+        if (isMobile) setOpen(false);
     };
 
-    const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setSearchTerm(e.target.value.toLowerCase());
-    };
+    const clear = () => applyKey(undefined);
 
-    const menuItems = [
-        {key: '1', label: 'Bachelor’s'},
-        {key: '2', label: 'Master’s'},
-        {key: '3', label: 'Doctorate'},
-        {key: '4', label: 'Postdoc'},
-    ];
+    /* UI */
+    const selected = ITEMS.find((i) => i.key === selectedKey);
+    const label = selected ? selected.label : "Deadline";
+    const badge = selected ? 1 : 0;
 
-    const filteredItems = menuItems.filter(item => item.label.toLowerCase().includes(searchTerm));
-
-    const content = (
-        <div className="pt-2 min-w-40">
-            {/*<Input placeholder="Search..." value={searchTerm} onChange={handleSearchChange} className="mb-2 p-2 border rounded-md w-full" />*/}
-            <div className="mt-1 space-y-2">
-                {filteredItems.map(item => (
-                    <label key={item.key} className="flex items-center  space-x-2">
-                        <Checkbox checked={checkedItems[item.key]} onChange={() => handleCheckboxChange(item.key)}/>
-                        <span>{item.label}</span>
-                    </label>
+    const radioList = (
+        <div className="pt-2 flex flex-col gap-2">
+            <Radio.Group
+                value={selectedKey}
+                onChange={(e) => applyKey(e.target.value as ItemKey)}
+                className="flex flex-col gap-2"
+            >
+                {ITEMS.map((i) => (
+                    <Radio key={i.key} value={i.key} className="!mr-0">
+                        {i.label}
+                    </Radio>
                 ))}
-            </div>
-            <Divider className="!my-3"/>
-            <div className="flex gap-2">
-                <Button color="primary" variant="outlined" className="">Remove All</Button>
-                <Button type="primary" className="">Done</Button>
-            </div>
+            </Radio.Group>
+            <Button type="link" className="self-start px-0" onClick={clear} disabled={!selectedKey}>
+                Clear
+            </Button>
         </div>
     );
 
-    return (
+    const menu: MenuProps["items"] = [
+        ...ITEMS.map((i) => ({
+            key: i.key,
+            label: i.label,
+            onClick: () => applyKey(i.key),
+        })),
+        { type: "divider" },
+        {
+            key: "clear",
+            label: "Clear",
+            danger: true,
+            disabled: !selectedKey,
+            onClick: clear,
+        },
+    ];
+
+    /* trigger */
+    const Trigger = (
+        <Button className="flex items-center !rounded-xl !shadow hover:!shadow-none !text-brandDarkGray !border-none">
+            {label}
+            <Badge count={badge} style={{ backgroundColor: "#56A6C9" }} />
+            <IoMdArrowDropdown />
+        </Button>
+    );
+
+    return isMobile ? (
         <>
-            {isMobile ? (
-                <>
-                    <Button onClick={() => setOpen(true)}
-                            className="flex items-center !rounded-xl !shadow hover:!shadow-none !text-brandDarkGray !border-none">
-                        Program
-                        <Badge
-                            className=""
-                            count={selectedCount}
-                            style={{backgroundColor: '#56A6C9'}}/>
-                        <IoMdArrowDropdown/>
-                    </Button>
-                    <Drawer
-                        placement="bottom"
-                        closable={true}
-                        onClose={() => setOpen(false)}
-                        open={open}
-                        height="50%"
-                        className="p-4 !rounded-t-3xl"
-                    >
-                        {content}
-                    </Drawer>
-                </>
-            ) : (
-                <Popover content={content} trigger={["click"]} placement="bottomLeft">
-                    <Button
-                        className="flex items-center !rounded-xl !shadow hover:!shadow-none !text-brandDarkGray !border-none">
-                        Program
-                        <Badge
-                            count={selectedCount}
-                            style={{backgroundColor: '#56A6C9'}}/>
-                        <IoMdArrowDropdown/>
-                    </Button>
-                </Popover>
-            )}
+            <span onClick={() => setOpen(true)}>{Trigger}</span>
+            <Drawer
+                placement="bottom"
+                open={open}
+                height="50%"
+                onClose={() => setOpen(false)}
+                closable
+                className="!rounded-t-3xl p-4"
+            >
+                {radioList}
+            </Drawer>
         </>
+    ) : (
+        <Dropdown menu={{ items: menu }}>
+            {Trigger}
+        </Dropdown>
     );
 };
 

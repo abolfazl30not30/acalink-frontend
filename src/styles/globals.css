@@ -2,6 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
+
 .custom-select-wrapper .ant-select-selector {
     width: 100% !important;
     border: none !important;
@@ -35,3 +36,20 @@
         border-radius: 8px !important;
     }
 }
+
+/* only affects elements you explicitly give this class */
+.hide-scrollbar {
+    -ms-overflow-style: none;   /* IE & Edge */
+    scrollbar-width: none;      /* Firefox */
+}
+.hide-scrollbar::-webkit-scrollbar {
+    display: none;              /* Chrome, Safari, Opera */
+}
+
+.ant-message {
+    z-index: 1300;        /* higher than header / drawer etc. */
+}
+.ant-upload-select{
+    width: 100%;
+}
+

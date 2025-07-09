@@ -1,5 +1,5 @@
 "use client"
-import { Input, Button, Checkbox, Divider, message } from 'antd';
+import { Input, Button, Checkbox, Divider } from 'antd';
 import { EyeInvisibleOutlined, EyeTwoTone } from '@ant-design/icons';
 import { FcGoogle } from 'react-icons/fc';
 import { IoClose } from 'react-icons/io5';
@@ -7,6 +7,10 @@ import Link from 'next/link';
 import { Controller, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
+import {useState} from "react";
+import { signIn } from "next-auth/react";
+import {useRouter} from "next/navigation";
+import {toastError, toastSuccess} from "@/lib/toast";
 
 const formSchema = yup.object({
     email: yup
@@ -15,7 +19,6 @@ const formSchema = yup.object({
         .required('Email is required'),
     password: yup
         .string()
-        .min(8, 'Password must be at least 8 characters')
         .required('Password is required'),
     remember: yup.boolean().optional()
 });
@@ -23,15 +26,29 @@ const formSchema = yup.object({
 type FormValues = yup.InferType<typeof formSchema>;
 
 export default function Auth() {
+    const [loading, setLoading] = useState(false);
+    const router = useRouter()
     const { control, handleSubmit, formState: { errors } } = useForm<FormValues>({
         resolver: yupResolver(formSchema),
         defaultValues: { remember: false }
     });
 
-    const onSubmit = (data: FormValues) => {
-        console.log(data)
-        message.loading('Processing...', 1)
-            .then(() => message.success('Authentication successful!', 2));
+    const onSubmit = async (data: FormValues) => {
+
+        try {
+            setLoading(true)
+            const res = await signIn("credentials", {
+                email:data.email,
+                password:data.password,
+                redirect:false
+            });
+            setLoading(false)
+            if (res?.error) throw new Error(res.error);
+            toastSuccess( "Welcome!");
+            router.replace("/");
+        } catch (err: any) {
+            toastError(err.message);
+        }
     };
 
     return (
@@ -47,7 +64,7 @@ export default function Auth() {
             </div>
 
             <div className="mt-6 flex justify-center">
-                <p className="text-brandDarkGray text-xl">Sign in / Sign up for students</p>
+                <p className="text-brandDarkGray text-xl">Sign in  for students</p>
             </div>
 
             <form onSubmit={handleSubmit(onSubmit)}>
@@ -110,7 +127,7 @@ export default function Auth() {
                             )}
                         />
                         <Link
-                            href="/auth/forgot-password"
+                            href="/forgot-password"
                             className="text-brandBlue hover:text-brandBlue-darkest text-sm"
                         >
                             Forgot password?
@@ -118,13 +135,14 @@ export default function Auth() {
                     </div>
 
                     <Button
+                        loading={loading}
                         htmlType="submit"
                         size="large"
                         type="primary"
                         block
                         className="bg-brandBlue-darkest hover:bg-brandBlue-dark !border-none"
                     >
-                        Sign in / Sign up
+                        Sign in
                     </Button>
                 </div>
             </form>
@@ -145,11 +163,9 @@ export default function Auth() {
             </div>
 
             <p className="text-center text-brandDarkGray text-sm mt-5">
-                If you are a professor{'  '}
                 <Link
-                    href="/auth"
-                    className="text-brandBlue hover:text-brandBlue-darkest"
-                >
+                    href="/sign-up"
+                    className="text-brandBlue hover:text-brandBlue-darkest">
                     please sign up here
                 </Link>
             </p>
