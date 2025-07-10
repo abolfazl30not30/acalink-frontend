@@ -4,7 +4,7 @@ import { getSession, signOut } from "next-auth/react";
 import { toastError } from "@/lib/toast";
 
 const apiClient = axios.create({
-    baseURL: "http://localhost:5000",
+    baseURL: process.env.NEXT_PUBLIC_BACKEND_URL,
 });
 
 apiClient.interceptors.request.use(async (config) => {

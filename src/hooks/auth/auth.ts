@@ -14,6 +14,18 @@ import type {
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { toastSuccess, toastError } from "@/lib/toast";
+import {
+    sendPasswordRecoveryCode,
+    verifyRecoveryCode,
+    recoverPassword,
+    changePassword,
+} from "@/api/auth/passwordRecoveryService";
+import type {
+    SendPasswordRecoveryCodePayload,
+    VerifyRecoveryCodePayload,
+    RecoverPasswordPayload,
+    ChangePasswordPayload,
+} from "@/types/types";
 
 
 export function useRegister(onSuccess?: () => void) {
@@ -53,3 +65,33 @@ export function useConfirmEmail(passwordRef: React.MutableRefObject<string>) {
         },
     });
 }
+
+
+export function useSendPasswordRecoveryCode() {
+    return useMutation<void, Error, SendPasswordRecoveryCodePayload>({
+        mutationFn: sendPasswordRecoveryCode,
+    });
+}
+
+
+export function useVerifyRecoveryCode() {
+    return useMutation<void, Error, VerifyRecoveryCodePayload>({
+        mutationFn: verifyRecoveryCode,
+    });
+}
+
+
+export function useRecoverPassword() {
+    return useMutation<void, Error, RecoverPasswordPayload>({
+        mutationFn: recoverPassword,
+    });
+}
+
+
+
+export function useChangePassword() {
+    return useMutation<void, Error, ChangePasswordPayload>({
+        mutationFn: changePassword,
+    });
+}
+

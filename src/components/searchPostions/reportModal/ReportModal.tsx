@@ -1,28 +1,45 @@
+/* -----------------------------------------------------------
+   src/components/searchPostions/reportModal/ReportModal.tsx
+   ----------------------------------------------------------- */
 "use client";
-import React from "react";
-import { Button, Modal, Radio, Form, Input } from "antd";
+
+import React, { useEffect } from "react";
+import { Button, Modal, Radio, Form, Input, Spin } from "antd";
 import { Controller, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 
+import { useGetReportPositionTypes, useReportPosition } from "@/hooks/positions/positions";
+import { toastSuccess, toastError } from "@/lib/toast";
+
 interface ReportModalProps {
+    positionId:number;
     isModalOpen: boolean;
     setIsModalOpen: (value: boolean) => void;
-    onClose?: () => void;
 }
 
 const schema = yup.object().shape({
-    reason: yup.string().required("Please select a reason"),
+    reason: yup
+        .number()
+        .required("Please select a reason"),
     explanation: yup.string().optional(),
 });
 
 type FormValues = yup.InferType<typeof schema>;
 
-const ReportModal = ({ isModalOpen, setIsModalOpen }: ReportModalProps) => {
-    const { control, handleSubmit, formState: { errors }, reset } = useForm<FormValues>({
+const ReportModal: React.FC<ReportModalProps> = ({ positionId,isModalOpen, setIsModalOpen }) => {
+    const { data: types, isLoading: typesLoading } = useGetReportPositionTypes();
+    const reportMutation = useReportPosition();
+
+    const {
+        control,
+        handleSubmit,
+        formState: { errors },
+        reset,
+    } = useForm<FormValues>({
         resolver: yupResolver(schema),
         defaultValues: {
-            reason: "other",
+            reason: undefined,
             explanation: "",
         },
     });
@@ -33,9 +50,29 @@ const ReportModal = ({ isModalOpen, setIsModalOpen }: ReportModalProps) => {
     };
 
     const onSubmit = (data: FormValues) => {
-        console.log(data);
-        handleCancel();
+        reportMutation.mutate(
+            {
+                type: data.reason,
+                positionId: positionId,
+                explanation: data.explanation ?? "",
+            },
+            {
+                onSuccess: () => {
+                    toastSuccess("Report submitted");
+                    handleCancel();
+                },
+                onError: () => {
+                    toastError("Could not submit report");
+                },
+            }
+        );
     };
+
+    useEffect(() => {
+        if (!isModalOpen) {
+            reset();
+        }
+    }, [isModalOpen, reset]);
 
     return (
         <Modal
@@ -52,36 +89,37 @@ const ReportModal = ({ isModalOpen, setIsModalOpen }: ReportModalProps) => {
                     help={errors.reason?.message}
                 >
                     <p className="mb-5 text-lg text-brandBlack">Why?</p>
-                    <Controller
-                        name="reason"
-                        control={control}
-                        render={({ field }) => (
-                            <Radio.Group
-                                {...field}
-                                className="!flex !flex-col !gap-3"
-                            >
-                                    <Radio className="!text-base !text-brandGray-darkest" value="spam">It’s spam or a scam</Radio>
-                                    <Radio className="!text-base !text-brandGray-darkest" value="discriminatory">
-                                        It’s discriminatory or offensive
-                                    </Radio>
-                                    <Radio className="!text-base !text-brandGray-darkest" value="inaccurate">
-                                        Position details are inaccurate
-                                    </Radio>
-                                    <Radio className="!text-base !text-brandGray-darkest" value="other">Other</Radio>
-                            </Radio.Group>
-                        )}
-                    />
+                    {typesLoading ? (
+                        <Spin />
+                    ) : (
+                        <Controller
+                            name="reason"
+                            control={control}
+                            render={({ field }) => (
+                                <Radio.Group {...field} className="!flex !flex-col !gap-3">
+                                    {types?.map((t) => (
+                                        <Radio
+                                            key={t.reportPositionTypeId}
+                                            className="!text-base !text-brandGray-darkest"
+                                            value={t.reportPositionTypeId}
+                                        >
+                                            {t.name}
+                                        </Radio>
+                                    ))}
+                                </Radio.Group>
+                            )}
+                        />
+                    )}
                 </Form.Item>
 
                 <Form.Item>
-                    <p className="mb-5 text-lg text-brandBlack">Further explanation (optional)</p>
+                    <p className="mb-5 text-[1rem] text-brandBlack">Further explanation (optional)</p>
                     <Controller
                         name="explanation"
                         control={control}
                         render={({ field }) => (
                             <Input.TextArea
                                 {...field}
-                                variant="filled"
                                 rows={5}
                                 placeholder="Explanation"
                             />
@@ -90,10 +128,7 @@ const ReportModal = ({ isModalOpen, setIsModalOpen }: ReportModalProps) => {
                 </Form.Item>
 
                 <div className="mt-5 w-full">
-                    <Button
-                        className="w-full"
-                        type="primary"
-                        htmlType="submit">
+                    <Button className="w-full" type="primary" htmlType="submit">
                         Submit
                     </Button>
                 </div>

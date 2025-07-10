@@ -10,7 +10,7 @@ export default async function PositionDetailPage({ params }: PageProps) {
     const { positionId } = await params;
 
     const res = await fetch(
-        `http://localhost:5000/Get?positionId=${positionId}`,
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/Get?positionId=${positionId}`,
         { next: { revalidate: 60 } }
     );
     const data = await res.json();
