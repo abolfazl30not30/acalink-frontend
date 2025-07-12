@@ -40,7 +40,7 @@ export default function SendEmailFP({
     return (
         <div>
             <form onSubmit={handleSubmit(onSubmit)}>
-                <div className="mt-8 px-16 space-y-6">
+                <div className="mt-8 px-5 md:px-16 space-y-6">
                     <div className="space-y-2">
                         <label className="text-brandDarkGray text-sm">Email</label>
                         <Controller

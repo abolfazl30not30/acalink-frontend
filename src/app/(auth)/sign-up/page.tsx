@@ -154,7 +154,7 @@ export default function SignUpPage() {
             </div>
 
             <form onSubmit={handleSubmit(onSubmit)}>
-                <div className="mt-8 px-16 space-y-6">
+                <div className="mt-8 px-5 md:px-16 space-y-6">
                     {/* Email */}
                     <div className="space-y-2">
                         <label className="text-brandDarkGray text-sm">Email</label>
@@ -235,7 +235,7 @@ export default function SignUpPage() {
 
             <Divider className="!text-brandGray my-8">OR</Divider>
 
-            <div className="px-16 space-y-4">
+            <div className="px-5 md:px-16 space-y-4">
                 <Button
                     size="large"
                     block

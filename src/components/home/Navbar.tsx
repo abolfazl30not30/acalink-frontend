@@ -52,13 +52,20 @@ const Navbar: React.FC = () => {
             <div className="h-full">
                 {
                     status === "authenticated" ? (
-                        <div className="h-full flex space-x-4">
+                        <div className="h-full flex items-center space-x-4">
                             <Link
                                 className={`flex items-center px-2 !h-full  ${pathname === '/panel/messages' ? 'text-brandBlue bg-[#F4F8FB]' : 'text-brandGray hover:text-brandBlue hover:bg-[#F4F8FB]'}`} href="/panel/messages">
                                 <MdEmail className="text-[1.5rem]"/>
                             </Link>
                             <NotificationsDropdown/>
                             <ProfileDropdown/>
+                            <div className="md:hidden">
+                                <Button
+                                    type="text"
+                                    icon={<MenuOutlined  style={{fontSize: '18px'}}/>}
+                                    onClick={toggleDrawer}
+                                />
+                            </div>
                         </div>
                     ) : (
                         <div className="h-full flex justify-center items-center space-x-6">
