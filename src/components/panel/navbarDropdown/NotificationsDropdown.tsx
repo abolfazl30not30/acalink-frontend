@@ -20,11 +20,11 @@ dayjs.extend(relativeTime);
 
 /* icon helper --------------------------------------------------------- */
 const iconByType: Record<number, ReactElement> = {
-    0: <IoMdPerson />,            // complete profile
-    1: <MdLocalFireDepartment />, // hot match
-    2: <FaCheck />,               // submitted
-    3: <BsFillPersonCheckFill />, // recommended
-    4: <IoEye />,                 // viewed
+    0: <IoMdPerson className="text-brandGray-darkest"/>,            // complete profile
+    1: <MdLocalFireDepartment className="text-brandOrange"/>, // hot match
+    2: <FaCheck className="text-brandGreen"/>,               // submitted
+    3: <BsFillPersonCheckFill className="text-brandOrange"/>, // recommended
+    4: <IoEye className="text-brandGray-darkest"/>,                 // viewed
 };
 
 /* component ----------------------------------------------------------- */
