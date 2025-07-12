@@ -14,6 +14,7 @@ import * as yup from "yup";
 
 import { useSendMessage } from "@/hooks/message/message";
 import { toastError, toastSuccess } from "@/lib/toast";
+import UploadFilePreview from "@/components/common/UploadFilePreview";
 
 interface FormShape {
     message?: string;
@@ -124,53 +125,63 @@ const ReplyMessageModal: React.FC<Props> = ({ ticketId, open, onClose }) => {
             title={<span className="font-semibold">Reply message</span>}
             closeIcon={<CloseOutlined />}
         >
-            <Controller
-                name="message"
-                control={control}
-                render={({ field }) => (
-                    <Input.TextArea
-                        {...field}
-                        rows={5}
-                        placeholder="Message"
-                        className="resize-none mb-2"
-                    />
+            <div className="p-4">
+                <Controller
+                    name="message"
+                    control={control}
+                    render={({ field }) => (
+                        <Input.TextArea
+                            {...field}
+                            variant="filled"
+                            rows={5}
+                            placeholder="Message"
+                            className="resize-none mb-2"
+                        />
+                    )}
+                />
+                {errors.message && (
+                    <p className="text-red-500 text-sm mb-4">{errors.message.message}</p>
                 )}
-            />
-            {errors.message && (
-                <p className="text-red-500 text-sm mb-4">{errors.message.message}</p>
-            )}
 
-            <div className="my-10 flex items-center gap-2">
-                <Upload
-                    beforeUpload={beforeUpload}
-                    onRemove={onRemove}
-                    fileList={fileList}
-                    maxCount={1}
-                    accept=".doc,.docx,.pdf"
-                    showUploadList
-                >
-                    <Button icon={<UploadOutlined />}>Upload file</Button>
-                </Upload>
-                <span className="hidden sm:inline-block text-sm text-gray-400">
-          DOC, DOCX, PDF (max 2 MB)
-        </span>
-            </div>
-            {errors.attachment && (
-                <p className="text-red-500 text-sm -mt-8 mb-6">
-                    {errors.attachment.message}
-                </p>
-            )}
+                <div className="px-5 my-10">
+                    {fileList.length === 0 ? (
+                        <div className="">
+                            <div className="flex items-center gap-2">
+                                <Upload
+                                    beforeUpload={beforeUpload}
+                                    onRemove={onRemove}
+                                    fileList={fileList}
+                                    maxCount={1}
+                                    accept=".doc,.docx,.pdf"
+                                    showUploadList={false}
+                                >
+                                    <Button className="!text-brandBlue-darkest !border-1 !border-brandBlue-darkest hover:!bg-brandBlue-darkest hover:!text-white" icon={<UploadOutlined />}>Upload file</Button>
+                                </Upload>
+                                <span className="hidden sm:inline-block text-sm text-gray-400">DOC, DOCX, PDF (max 2 MB)</span>
+                            </div>
+                            {errors.attachment && (
+                                <p className="text-red-500 text-sm mt-2 ">
+                                    {errors.attachment.message}
+                                </p>
+                            )}
+                        </div>
+                    ) : (
+                        <UploadFilePreview name={fileList[0].name} onRemove={onRemove} />
+                    )}
+                </div>
 
-            <div className="flex justify-center gap-6">
-                <Button onClick={onClose}>Cancel</Button>
-                <Button
-                    type="primary"
-                    disabled={!isValid || send.isPending}
-                    loading={send.isPending}
-                    onClick={handleSubmit(onSubmit)}
-                >
-                    Send
-                </Button>
+
+                <div className="flex justify-center gap-6">
+                    <Button onClick={onClose}>Cancel</Button>
+                    <Button
+                        type="primary"
+                        disabled={!isValid || send.isPending}
+                        loading={send.isPending}
+                        onClick={handleSubmit(onSubmit)}
+                    >
+                        Send
+                    </Button>
+                </div>
             </div>
         </Modal>
     );

@@ -22,8 +22,6 @@ import {
 import { useForm, Controller, FormProvider, useFieldArray } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { FaFileLines } from "react-icons/fa6";
-import { AiOutlineDelete } from "react-icons/ai";
 import ProfileStep from "@/components/searchPostions/apply/ProfileStep";
 import {
     useGetPositionApplyDocumentTypes,
@@ -32,6 +30,7 @@ import {
 import { useGetProfile } from "@/hooks/profile/useGetProfile";
 import {toastError} from "@/lib/toast";
 import {ObjectSchema} from "yup";
+import UploadFilePreview from "@/components/common/UploadFilePreview";
 
 
 type CvSource = { fromProfile: boolean; file?: File | null };
@@ -194,7 +193,7 @@ const PositionApplyModal: React.FC<PositionApplyModalProps> = ({
             <Divider plain>OR</Divider>
 
             {cv.file ? (
-                <CVPreview
+                <UploadFilePreview
                     name={cv.file.name}
                     onRemove={() => setValue("cv", { ...cv, file: null })}
                 />
@@ -253,7 +252,7 @@ const PositionApplyModal: React.FC<PositionApplyModalProps> = ({
                         control={control}
                         render={({ field: { value, onChange } }) =>
                             value ? (
-                                <CVPreview name={value.name} onRemove={() => onChange(null)} />
+                                <UploadFilePreview name={value.name} onRemove={() => onChange(null)} />
                             ) : (
                                 <Upload
                                     beforeUpload={(file) => {
@@ -448,28 +447,7 @@ const PositionApplyModal: React.FC<PositionApplyModalProps> = ({
 
 export default PositionApplyModal;
 
-/* ------------------------------------------------------------------ */
-/*  utilities                                                          */
-/* ------------------------------------------------------------------ */
-const CVPreview: React.FC<{ name: string; url?: string; onRemove: () => void }> = ({
-                                                                                       name,
-                                                                                       url,
-                                                                                       onRemove,
-                                                                                   }) => (
-    <div className="bg-white w-full border rounded py-2 px-3 flex justify-between items-center">
-        <div className="flex items-center gap-5">
-            <FaFileLines className="text-brandBlue-darkest text-2xl bg-[#F5F9FC] rounded p-2" />
-            {url ? (
-                <a href={url} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                    {name}
-                </a>
-            ) : (
-                <span>{name}</span>
-            )}
-        </div>
-        <Button type="link" danger icon={<AiOutlineDelete />} onClick={onRemove} />
-    </div>
-);
+
 
 const SummaryCard: React.FC<{
     title: string;

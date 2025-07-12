@@ -3,7 +3,7 @@
    ----------------------------------------------------------- */
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Input, Table, Spin } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
@@ -12,8 +12,8 @@ import Link from "next/link";
 
 import { useGetPositionApplies } from "@/hooks/positionApply/positionApply";
 import type { PositionApply } from "@/types/types";
+import {useDebounce} from "@/hooks/useDebounce";
 
-/* شکل ردیف جدول پس از تبدیل دادهٔ API */
 interface RowData {
     key: number;
     positionTitle: string;
@@ -21,21 +21,17 @@ interface RowData {
     institution: string;
     applyStatus: string;
     dateApplied: string;
-    rawDate: string;         // برای مرتب‌سازی
+    rawDate: string;
 }
 
 export default function ApplicationsTable() {
-    /* ---------- جست‌وجو و صفحه ---------- */
-    const [search, setSearch] = useState<string>("");
-    const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+
+
     const [page, setPage] = useState<number>(1);
     const pageSize = 10;
 
-    /* debounce ساده برای search */
-    useEffect(() => {
-        const id = setTimeout(() => setDebouncedSearch(search.trim()), 400);
-        return () => clearTimeout(id);
-    }, [search]);
+    const [search, setSearch] = useState<string>("");
+    const debouncedSearch = useDebounce(search,400)
 
     /* ---------- React-Query ---------- */
     const { data, isLoading, isError } = useGetPositionApplies({
