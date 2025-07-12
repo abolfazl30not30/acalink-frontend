@@ -38,26 +38,30 @@ export function usePositions(
 export function useBookmarkedPositions(
     pageNumber: number,
     pageSize: number,
-    filters: SearchParams
+    filters: SearchParams,
+    enabled = true
 ) {
     return useQuery<BookmarksResponse, Error>({
         queryKey: ["bookmarks", pageNumber, pageSize, filters],
         queryFn: () =>
             fetchBookmarkedPositions(pageNumber, pageSize, filters),
         staleTime: 60_000,
+        enabled:enabled
     });
 }
 
 export function useRecommendedPositions(
     pageNumber: number,
     pageSize: number,
-    filters: SearchParams
+    filters: SearchParams,
+    enabled = true
 ) {
     return useQuery<PositionsResponse, Error>({
         queryKey: ["recommends", pageNumber, pageSize, filters],
         queryFn: () =>
             fetchRecommendedPositions(pageNumber, pageSize, filters),
         staleTime: 60_000,
+        enabled:enabled
     });
 }
 
@@ -90,13 +94,17 @@ export function useReportPosition() {
 }
 
 /** /Position/IsBookmark */
-export function useIsBookmark(positionId?: number) {
-    return useQuery<boolean, Error>({
-        queryKey: ["isBookmark", positionId],
-        queryFn: () => fetchIsBookmark(positionId!),
-        enabled: positionId !== undefined,
-        staleTime: 60_000,
-    });
+export function useIsBookmark(
+    positionId?: number, enabled = true
+) {
+    return useQuery<boolean, Error>(
+        {
+            queryKey: ["isBookmark", positionId],
+            queryFn: () => fetchIsBookmark(positionId!),
+            enabled: enabled && positionId !== undefined,
+            staleTime: 60_000,
+        }
+    );
 }
 
 /** /Position/ToggleBookmark */

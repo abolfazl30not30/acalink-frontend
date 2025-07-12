@@ -46,8 +46,8 @@ export default function PositionsList() {
 
     // call all hooks unconditionally
     const allHook = usePositions(pageNumber, pageSize, filters);
-    const recHook = useRecommendedPositions(pageNumber, pageSize, filters);
-    const bookHook = useBookmarkedPositions(pageNumber, pageSize, filters);
+    const recHook = useRecommendedPositions(pageNumber, pageSize, filters,status === "authenticated");
+    const bookHook = useBookmarkedPositions(pageNumber, pageSize, filters,status === "authenticated");
 
     // pick data & loading based on auth + tab
     let data = allHook.data;

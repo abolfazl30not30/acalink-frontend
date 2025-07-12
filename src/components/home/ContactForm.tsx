@@ -75,7 +75,7 @@ const ContactForm: React.FC = () => {
     };
 
     return (
-        <div className="max-w-2xl mx-auto p-6 bg-white rounded-lg shadow-sm">
+        <div className="max-w-2xl mx-auto md:p-6 bg-white rounded-lg shadow-sm">
             <div className="mb-8 text-left">
                 <h2 className="text-2xl text-brandBlue-darkest font-semibold mb-4">
                     Together, we’re building a stronger academic community
@@ -187,31 +187,34 @@ const ContactForm: React.FC = () => {
                                 className="flex flex-col gap-3"
                             >
                                 {hasFile ? (
-                                    <UploadFilePreview
-                                        name={field.value![0].name}
-                                        onRemove={() => setValue("attachment", undefined)}
-                                    />
+                                    <div className='w-full md:w-2/3'>
+                                        <UploadFilePreview
+                                            name={field.value![0].name}
+                                            onRemove={() => setValue("attachment", undefined)}
+                                        />
+                                    </div>
                                 ) : (
                                     <>
-                                        <Upload
-                                            beforeUpload={(file) => {
-                                                setValue("attachment", [file], {shouldValidate: true});
-                                                return false;
-                                            }}
-                                            accept=".pdf,.jpg,.jpeg,.png"
-                                            showUploadList={false}
-                                            maxCount={1}
-                                        >
-                                            <Button
-                                                icon={<FiUpload className="text-lg"/>}
-                                                className="!text-brandBlue-darkest !border-brandBlue-darkest
-                                               hover:!bg-brandBlue-darkest hover:!text-white"
+                                        <div className='flex items-center gap-3'>
+                                            <Upload
+                                                beforeUpload={(file) => {
+                                                    setValue("attachment", [file], {shouldValidate: true});
+                                                    return false;
+                                                }}
+                                                accept=".pdf,.jpg,.jpeg,.png"
+                                                showUploadList={false}
+                                                maxCount={1}
                                             >
-                                                Upload
-                                            </Button>
-                                        </Upload>
-                                        <span
-                                            className="text-sm text-brandGray">PDF, JPG, JPEG, PNG (max&nbsp;2&nbsp;MB)</span>
+                                                <Button
+                                                    icon={<FiUpload className="text-lg"/>}
+                                                    className="!text-brandBlue-darkest !border-brandBlue-darkest
+                                               hover:!bg-brandBlue-darkest hover:!text-white"
+                                                >
+                                                    Upload
+                                                </Button>
+                                            </Upload>
+                                            <span className="text-sm text-brandGray">PDF, JPG, JPEG, PNG (max&nbsp;2&nbsp;MB)</span>
+                                        </div>
                                     </>
                                 )}
                             </Form.Item>

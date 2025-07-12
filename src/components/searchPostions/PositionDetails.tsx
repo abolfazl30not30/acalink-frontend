@@ -55,7 +55,8 @@ const PositionDetails: React.FC<{ data: Position }> = ({ data }) => {
     const {
         data: isBookmarked,
         isLoading: bookmarkLoading,
-    } = useIsBookmark(positionId);
+    } = useIsBookmark(positionId,status === "authenticated");
+
     const toggle = useToggleBookmark();
 
     const handleToggle = () => {

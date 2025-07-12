@@ -34,7 +34,7 @@ const PositionBox: React.FC<Position> = ({
     const {
         data: isBookmarked,
         isLoading: loadingBookmark,
-    } = useIsBookmark(positionId);
+    } = useIsBookmark(positionId,status === "authenticated");
 
     const toggle = useToggleBookmark();
 
