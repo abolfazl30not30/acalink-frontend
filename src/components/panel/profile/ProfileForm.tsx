@@ -53,6 +53,25 @@ const schema = yup.object({
 
 type FormValues = yup.InferType<typeof schema>;
 
+const APPLY_FOR_OPTIONS = [
+    { id: 1,  label: "Bachelor"   },
+    { id: 2,  label: "Master"     },
+    { id: 4,  label: "Doctorate"  },
+    { id: 8,  label: "Postdoc"    },
+    { id: 16, label: "Other"      },
+] as const;
+
+
+function bitmaskToIds(mask?: number | null): string[] {
+    if (!mask) return [];
+    return APPLY_FOR_OPTIONS.filter(o => (mask & o.id) === o.id)
+        .map(o => String(o.id));
+}
+
+function idsToBitmask(ids: string[] = []): number {
+    return ids.reduce((sum, v) => sum | Number(v), 0);
+}
+
 /* ───────────────── component ─────────────────────────────── */
 const ProfileForm: React.FC = () => {
     /* RHF setup */
@@ -115,10 +134,7 @@ const ProfileForm: React.FC = () => {
             major: id(profile.universityMajorId),
 
             /* ─── checkbox group ─── */
-            applyFor:
-                profile.intendToApplyForUniversityDegree !== null
-                    ? [String(profile.intendToApplyForUniversityDegree)]
-                    : [],
+            applyFor: bitmaskToIds(profile.intendToApplyForUniversityDegree),
 
             /* ─── skills ─── */
             skills: (profile.skills ?? []).map((s) => String(s.title)),
@@ -222,9 +238,8 @@ const ProfileForm: React.FC = () => {
         fd.append("UniversityDepartmentId", v.department);
         fd.append("UniversityMajorId", v.major);
 
-        if (v.applyFor?.length) {
-            fd.append("IntendToApplyForUniversityDegree", v.applyFor[0]);
-        }
+        const bitmask = idsToBitmask(v.applyFor);
+        if (bitmask) fd.append("IntendToApplyForUniversityDegree", String(bitmask));
 
         if (v.skills?.length) {
             v.skills.forEach((title) => fd.append("SkillTitles", title));
@@ -402,9 +417,9 @@ const ProfileForm: React.FC = () => {
                 control={control}
                 render={({ field }) => (
                     <Checkbox.Group {...field} className="grid grid-cols-2 gap-4">
-                        {["Bachelor’s", "Master’s", "Doctorate", "Postdoc", "Other"].map((o, i) => (
-                            <Checkbox key={o} value={String(i)} className="border-gray-300">
-                                {o}
+                        {APPLY_FOR_OPTIONS.map((o) => (
+                            <Checkbox key={o.id} value={String(o.id)} className="border-gray-300">
+                                {o.label}
                             </Checkbox>
                         ))}
                     </Checkbox.Group>
