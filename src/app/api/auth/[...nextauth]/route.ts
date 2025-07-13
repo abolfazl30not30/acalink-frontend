@@ -114,6 +114,7 @@ const handler = NextAuth({
         },
     },
 
+    secret:process.env.NEXT_PUBLIC_NEXTAUTH_SECRET,
     pages: {signIn: "/sign-in"},
 
     session: {strategy: "jwt"},
