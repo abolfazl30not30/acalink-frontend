@@ -11,7 +11,7 @@ export default async function TicketPage({ params }: PageProps) {
     return (
         <>
             {/* header */}
-            <div className="bg-brandBlue-darkest text-white flex justify-center items-center py-5">
+            <div className="px-3 bg-brandBlue-darkest text-white flex justify-center items-center py-5">
                 <div className='flex items-center w-full md:w-2/3'>
                     <div className="flex-1">
                         <Link className="flex items-center" href="/panel/messages">

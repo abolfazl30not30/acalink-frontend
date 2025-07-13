@@ -17,6 +17,7 @@ import {useDebounce} from "@/hooks/useDebounce";
 interface RowData {
     key: number;
     positionTitle: string;
+    positionId:number;
     country: string;
     institution: string;
     applyStatus: string;
@@ -46,6 +47,7 @@ export default function ApplicationsTable() {
             (data ?? []).map((a: PositionApply) => ({
                 key: a.positionApplyId,
                 positionTitle: a.positionTitle,
+                positionId:a.positionId,
                 country: a.countryName,
                 institution: a.universityName,
                 applyStatus: a.statusName,
@@ -65,8 +67,8 @@ export default function ApplicationsTable() {
             title: "Position title",
             dataIndex: "positionTitle",
             key: "positionTitle",
-            render: (text) => (
-                <Link href="/panel/applications-history" className="text-brandBlue">
+            render: (text,a) => (
+                <Link href={`/panel/applications-history/${a.positionId}`} className="text-brandBlue">
                     {text}
                 </Link>
             ),

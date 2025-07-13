@@ -20,6 +20,8 @@ import type {
     ReportPositionType,
     ReportPositionPayload,
 } from "@/types/types";
+import { fetchPositionParameters } from "@/api/positions/positionService";
+import type { Position } from "@/types/types";
 
 /** /Position/Search */
 export function usePositions(
@@ -30,6 +32,15 @@ export function usePositions(
     return useQuery<PositionsResponse, Error>({
         queryKey: ["positions", pageNumber, pageSize, filters],
         queryFn: () => fetchPositions(pageNumber, pageSize, filters),
+        staleTime: 60_000,
+    });
+}
+
+export function usePositionParameters(positionId?: number) {
+    return useQuery<Position, Error>({
+        queryKey: ["position", positionId],
+        queryFn: () => fetchPositionParameters(positionId!),
+        enabled: positionId !== undefined,
         staleTime: 60_000,
     });
 }

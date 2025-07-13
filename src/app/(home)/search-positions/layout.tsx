@@ -16,7 +16,6 @@ export default function SearchPositionsLayout({
 }) {
     // desktop breakpoint
     const isDesktop = useMediaQuery("(min-width: 768px)");
-    // check if URL is /search-positions/[positionId]
     const { positionId } = useParams();
     const showSearchBox = isDesktop || !positionId;
     return (

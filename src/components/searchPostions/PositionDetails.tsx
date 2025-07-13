@@ -16,6 +16,7 @@ import {useSession} from "next-auth/react";
 import {useIsBookmark, useToggleBookmark,} from "@/hooks/positions/positions";
 import Link from "next/link";
 import {IoMdArrowRoundBack} from "react-icons/io";
+import {usePathname} from "next/navigation";
 
 const formatDate = (iso: string): string => {
     const d = new Date(iso);
@@ -57,27 +58,33 @@ const PositionDetails: React.FC<{ data: Position }> = ({data}) => {
     const handleToggle = () => {
         toggle.mutate(positionId);
     };
+    const pathname = usePathname()
 
+    const hasId = /^\/panel\/applications-history\/[^/]+$/.test(pathname);
     return (
         <>
-            <div className="md:hidden px-3 bg-brandBlue-darkest text-white flex justify-between items-center py-2">
-                <Link className="flex items-center" href="/search-positions">
-                    <IoMdArrowRoundBack/>
-                    <span className="ml-1">Back</span>
-                </Link>
-                <button
-                    onClick={handleToggle}
-                    disabled={bookmarkLoading || toggle.isPending}
-                    className="text-white text-[2rem] flex items-center">
-                    {bookmarkLoading || toggle.isPending ? (
-                        <Spin size="small"/>
-                    ) : isBookmarked ? (
-                        <IoBookmark/>
-                    ) : (
-                        <IoBookmarkOutline/>
-                    )}
-                </button>
-            </div>
+            {
+                !hasId && (
+                    <div className="md:hidden px-3 bg-brandBlue-darkest text-white flex justify-between items-center py-2">
+                        <Link className="flex items-center" href="/search-positions">
+                            <IoMdArrowRoundBack/>
+                            <span className="ml-1">Back</span>
+                        </Link>
+                        <button
+                            onClick={handleToggle}
+                            disabled={bookmarkLoading || toggle.isPending}
+                            className="text-white text-[2rem] flex items-center">
+                            {bookmarkLoading || toggle.isPending ? (
+                                <Spin size="small"/>
+                            ) : isBookmarked ? (
+                                <IoBookmark/>
+                            ) : (
+                                <IoBookmarkOutline/>
+                            )}
+                        </button>
+                    </div>
+                )
+            }
             <div className="px-12 py-7 flex flex-col gap-2">
                 {/* Header */}
                 <div className="flex justify-between items-center">
@@ -87,7 +94,7 @@ const PositionDetails: React.FC<{ data: Position }> = ({data}) => {
                             <button
                                 onClick={handleToggle}
                                 disabled={bookmarkLoading || toggle.isPending}
-                                className="hidden md:block text-brandGray-darkest text-[2rem] flex items-center"
+                                className={`${!hasId && ('hidden md:block')} text-brandGray-darkest text-[2rem] flex items-center`}
                             >
                                 {bookmarkLoading || toggle.isPending ? (
                                     <Spin size="small"/>
