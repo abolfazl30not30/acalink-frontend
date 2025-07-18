@@ -16,13 +16,12 @@ export default function SearchPositionsLayout({
 }) {
     // desktop breakpoint
     const isDesktop = useMediaQuery("(min-width: 768px)");
-    // check if URL is /search-positions/[positionId]
     const { positionId } = useParams();
-
+    const showSearchBox = isDesktop || !positionId;
     return (
         <Suspense>
-            <SearchBox />
-            <section className="pt-6 pb-12 w-full bg-mainBackground flex justify-center">
+            {showSearchBox && <SearchBox />}
+            <section className="md:pt-6 pb-12 w-full bg-mainBackground flex justify-center">
                 {isDesktop ? (
                     // ── DESKTOP: two-column view ─────────────────────
                     <div className="flex w-full md:w-3/4 gap-5">

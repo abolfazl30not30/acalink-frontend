@@ -46,8 +46,8 @@ export default function PositionsList() {
 
     // call all hooks unconditionally
     const allHook = usePositions(pageNumber, pageSize, filters);
-    const recHook = useRecommendedPositions(pageNumber, pageSize, filters);
-    const bookHook = useBookmarkedPositions(pageNumber, pageSize, filters);
+    const recHook = useRecommendedPositions(pageNumber, pageSize, filters,status === "authenticated");
+    const bookHook = useBookmarkedPositions(pageNumber, pageSize, filters,status === "authenticated");
 
     // pick data & loading based on auth + tab
     let data = allHook.data;
@@ -89,10 +89,8 @@ export default function PositionsList() {
                 </Tabs>
             )}
 
-            <div className="mb-4 flex justify-between px-4 py-3 bg-white border-2 border-brandBlue rounded">
-        <span className="text-brandBlue text-sm">
-          {totalItems} Position{totalItems === 1 ? "" : "s"}
-        </span>
+            <div className="mx-2 mb-4 flex justify-between px-4 py-3 bg-white border-2 border-brandBlue rounded">
+                <span className="text-brandBlue text-sm">{totalItems} Position{totalItems === 1 ? "" : "s"}</span>
                 <SortDropdown />
             </div>
 
@@ -106,7 +104,7 @@ export default function PositionsList() {
                 </div>
             ) : (
                 <div>
-                    <div className="flex flex-col gap-4">
+                    <div className="flex flex-col p-2 gap-4">
                         {positions.map((pos) => (
                             <Link
                                 key={pos.positionId}

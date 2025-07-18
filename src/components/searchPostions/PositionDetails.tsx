@@ -3,24 +3,20 @@
    ----------------------------------------------------------- */
 "use client";
 
-import React, { useState } from "react";
-import {IoBookmarkOutline, IoSend, IoBookmark} from "react-icons/io5";
-import {
-    MdLocationPin,
-    MdOutlineApartment,
-    MdOutlineAccessTimeFilled,
-} from "react-icons/md";
-import { FaBuilding } from "react-icons/fa6";
-import { Button, Divider, Tag, Spin } from "antd";
+import React, {useState} from "react";
+import {IoBookmark, IoBookmarkOutline, IoSend} from "react-icons/io5";
+import {MdLocationPin, MdOutlineAccessTimeFilled, MdOutlineApartment,} from "react-icons/md";
+import {FaBuilding} from "react-icons/fa6";
+import {Button, Divider, Spin, Tag} from "antd";
 import MoreDropdownMenuPosition from "@/components/searchPostions/MoreDropdownMenuPosition";
-import type { Position } from "@/types/types";
+import type {Position} from "@/types/types";
 import PositionApplyModal from "@/components/searchPostions/apply/PositionApplyModal";
-import { useHasApplied } from "@/hooks/positionApply/positionApply";
-import { useSession } from "next-auth/react";
-import {
-    useIsBookmark,
-    useToggleBookmark,
-} from "@/hooks/positions/positions";
+import {useHasApplied} from "@/hooks/positionApply/positionApply";
+import {useSession} from "next-auth/react";
+import {useIsBookmark, useToggleBookmark,} from "@/hooks/positions/positions";
+import Link from "next/link";
+import {IoMdArrowRoundBack} from "react-icons/io";
+import {usePathname} from "next/navigation";
 
 const formatDate = (iso: string): string => {
     const d = new Date(iso);
@@ -31,7 +27,7 @@ const formatDate = (iso: string): string => {
     });
 };
 
-const PositionDetails: React.FC<{ data: Position }> = ({ data }) => {
+const PositionDetails: React.FC<{ data: Position }> = ({data}) => {
     const {
         positionId,
         title,
@@ -47,23 +43,48 @@ const PositionDetails: React.FC<{ data: Position }> = ({ data }) => {
     } = data;
 
     const [applyOpen, setApplyOpen] = useState(false);
-    const { data: alreadyApplied, isLoading: applyLoading } =
+    const {data: alreadyApplied, isLoading: applyLoading} =
         useHasApplied(positionId);
 
-    const { status } = useSession();
+    const {status} = useSession();
 
     const {
         data: isBookmarked,
         isLoading: bookmarkLoading,
-    } = useIsBookmark(positionId);
+    } = useIsBookmark(positionId, status === "authenticated");
+
     const toggle = useToggleBookmark();
 
     const handleToggle = () => {
         toggle.mutate(positionId);
     };
+    const pathname = usePathname()
 
+    const hasId = /^\/panel\/applications-history\/[^/]+$/.test(pathname);
     return (
         <>
+            {
+                !hasId && (
+                    <div className="md:hidden px-3 bg-brandBlue-darkest text-white flex justify-between items-center py-2">
+                        <Link className="flex items-center" href="/search-positions">
+                            <IoMdArrowRoundBack/>
+                            <span className="ml-1">Back</span>
+                        </Link>
+                        <button
+                            onClick={handleToggle}
+                            disabled={bookmarkLoading || toggle.isPending}
+                            className="text-white text-[2rem] flex items-center">
+                            {bookmarkLoading || toggle.isPending ? (
+                                <Spin size="small"/>
+                            ) : isBookmarked ? (
+                                <IoBookmark/>
+                            ) : (
+                                <IoBookmarkOutline/>
+                            )}
+                        </button>
+                    </div>
+                )
+            }
             <div className="px-12 py-7 flex flex-col gap-2">
                 {/* Header */}
                 <div className="flex justify-between items-center">
@@ -73,18 +94,18 @@ const PositionDetails: React.FC<{ data: Position }> = ({ data }) => {
                             <button
                                 onClick={handleToggle}
                                 disabled={bookmarkLoading || toggle.isPending}
-                                className="text-brandGray-darkest text-[2rem] flex items-center"
+                                className={`${!hasId && ('hidden md:block')} text-brandGray-darkest text-[2rem] flex items-center`}
                             >
                                 {bookmarkLoading || toggle.isPending ? (
-                                    <Spin size="small" />
+                                    <Spin size="small"/>
                                 ) : isBookmarked ? (
                                     <IoBookmark/>
                                 ) : (
-                                    <IoBookmarkOutline />
+                                    <IoBookmarkOutline/>
                                 )}
                             </button>
                         )}
-                        <MoreDropdownMenuPosition positionId={positionId} />
+                        <MoreDropdownMenuPosition positionId={positionId}/>
                     </div>
                 </div>
 
@@ -92,28 +113,28 @@ const PositionDetails: React.FC<{ data: Position }> = ({ data }) => {
                 <div className="flex flex-col gap-5 mt-6">
                     <div className="flex flex-col md:flex-row gap-5 md:gap-20">
                         <div className="text-brandGray-darkest flex gap-2 items-center">
-                            <MdLocationPin className="text-xl" />
+                            <MdLocationPin className="text-xl"/>
                             <span>
                 {countryName}
                                 {cityName ? `, ${cityName}` : ""}
               </span>
                         </div>
                         <div className="text-brandGray-darkest flex gap-2 items-center">
-                            <MdOutlineApartment className="text-xl" />
+                            <MdOutlineApartment className="text-xl"/>
                             <span>{universityName}</span>
                         </div>
                     </div>
 
                     <div className="flex gap-20">
                         <div className="text-brandGray-darkest flex gap-2 items-center">
-                            <FaBuilding className="text-xl" />
+                            <FaBuilding className="text-xl"/>
                             <span>{universityDepartmentName}</span>
                         </div>
                     </div>
 
                     <div className="flex flex-col md:flex-row gap-5 md:gap-10">
                         <div className="text-brandGray-darkest flex gap-2 items-center">
-                            <MdOutlineAccessTimeFilled className="text-xl" />
+                            <MdOutlineAccessTimeFilled className="text-xl"/>
                             <span>Deadline:</span>
                             <span className="text-brandGray">
                 {formatDate(endDateTime)}
@@ -142,13 +163,13 @@ const PositionDetails: React.FC<{ data: Position }> = ({ data }) => {
                             disabled={alreadyApplied}
                             onClick={() => setApplyOpen(true)}
                         >
-                            {!alreadyApplied && <IoSend />}
+                            {!alreadyApplied && <IoSend/>}
                             <span>{alreadyApplied ? "Applied" : "Apply"}</span>
                         </Button>
                     </div>
                 </div>
 
-                <Divider />
+                <Divider/>
 
                 {/* Professor & Description */}
                 <div className="flex flex-col gap-4">

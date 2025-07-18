@@ -10,9 +10,8 @@ import {
     Dropdown,
     Spin,
     Tooltip,
-    Popconfirm,
 } from "antd";
-import { DownOutlined } from "@ant-design/icons";
+import {DownOutlined, SearchOutlined} from "@ant-design/icons";
 import {
     GoRead,
     GoDotFill,
@@ -22,13 +21,13 @@ import {
 import { AiOutlineDelete } from "react-icons/ai";
 import { MdOutlineMarkEmailUnread } from "react-icons/md";
 import { useRouter } from "next/navigation";
-
+import ConfirmModal from "@/components/common/ConfirmModal";
 import type {
     ColumnsType,
     TablePaginationConfig,
     SorterResult,
 } from "antd/es/table/interface";
-
+import Link from "next/link";
 import type { MessageSummary } from "@/types/types";
 
 import {
@@ -39,18 +38,19 @@ import {
 } from "@/hooks/message/message";
 import { toastError } from "@/lib/toast";
 import MoreDropdownMenu from "@/components/panel/messages/MoreDropdownMenu";
-
-const { Search } = Input;
+import {useDebounce} from "@/hooks/useDebounce";
 
 export default function MessagesPage() {
     /* ───────── state ───────── */
     const [modeId, setModeId] = useState<number | null>(null);
     const [search, setSearch] = useState<string>("");
+    const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+    const [selectedMessageId, setSelectedMessageId] = useState<number | null>(null);
+
     const [page, setPage] = useState<number>(1);
     const [sortByDesc, setSortByDesc] = useState<boolean>(true);
     const pageSize = 10;
 
-    /* ───────── queries ───────── */
     const { data: modes, isLoading: modesLoading } = useGetMessageSearchModes();
     const router = useRouter();
 
@@ -60,8 +60,10 @@ export default function MessagesPage() {
         }
     }, [modesLoading, modes, modeId]);
 
+    const debouncedSearch = useDebounce(search,400)
+
     const { data: rawMessages, isLoading: msgsLoading } = useGetAllMessages({
-        Content: search || undefined,
+        Content: debouncedSearch || undefined,
         Mode: modeId ?? undefined,
         SortByDesc: sortByDesc,
         pageSize,
@@ -86,11 +88,6 @@ export default function MessagesPage() {
         setPage(1);
     };
 
-    const onSearch = (value: string) => {
-        setSearch(value.trim());
-        setPage(1);
-    };
-
     /* ───────── table columns ───────── */
     const columns: ColumnsType<MessageSummary> = [
         {
@@ -98,30 +95,32 @@ export default function MessagesPage() {
             dataIndex: "senderName",
             key: "sender",
             render: (txt, rec) => (
-                <div className="flex items-center gap-2">
-                    {!rec.isRead && <GoDotFill className="text-brandBlue-darkest" />}
-                    <span className={!rec.isRead ? "text-brandBlack" : "text-brandGray-darkest"}>
-            {txt}
-          </span>
-                </div>
+                <Link href={`/panel/messages/${rec.threadId}`}>
+                    <div className="flex items-center gap-2">
+                        {!rec.isRead && <GoDotFill className="text-brandBlue-darkest" />}
+                        <span className={!rec.isRead ? "text-brandBlack" : "text-brandGray-darkest"}>{txt}</span>
+                    </div>
+                </Link>
             ),
         },
         {
             title: "Message",
             dataIndex: "content",
             key: "content",
-            render: (txt) => (
-                <span className="text-brandGray-darkest line-clamp-1">{txt}</span>
+            render: (txt,rec) => (
+                <Link href={`/panel/messages/${rec.threadId}`}>
+                    <span className="text-brandGray-darkest line-clamp-1">{txt}</span>
+                </Link>
             ),
         },
         {
             title: "Date",
             dataIndex: "creationDateTime",
             key: "date",
-            render: (txt) => (
-                <span className="text-brandGray-darkest">
-          {new Date(txt).toLocaleString()}
-        </span>
+            render: (txt,rec) => (
+                <Link href={`/panel/messages/${rec.threadId}`}>
+                    <span className="text-brandGray-darkest">{new Date(txt).toLocaleString()}</span>
+                </Link>
             ),
             sorter: true,
         },
@@ -143,23 +142,18 @@ export default function MessagesPage() {
                         </button>
                     </Tooltip>
 
-                    <Popconfirm
-                        title="Delete message?"
-                        placement="topRight"
-                        okText="Delete"
-                        okType="danger"
-                        onConfirm={() =>
-                            del.mutate(rec.messageId, {
-                                onError: () => toastError("Could not delete"),
-                            })
-                        }
-                    >
-                        <Tooltip title="Delete">
-                            <button className="text-lg text-brandGray-light hover:text-brandRed">
-                                <AiOutlineDelete />
-                            </button>
-                        </Tooltip>
-                    </Popconfirm>
+
+                    <Tooltip title="Delete">
+                        <button
+                            onClick={() => {
+                                setSelectedMessageId(rec.messageId);
+                                setDeleteModalVisible(true);
+                            }}
+                            className="text-lg text-brandGray-light hover:text-brandRed"
+                        >
+                            <AiOutlineDelete />
+                        </button>
+                    </Tooltip>
 
                     <Tooltip title="Open conversation">
                         <button
@@ -188,8 +182,8 @@ export default function MessagesPage() {
         }
     };
 
-    /* ───────── render ───────── */
-    if (modesLoading || msgsLoading || modeId === null) {
+
+    if (modesLoading  || modeId === null) {
         return (
             <div className="flex justify-center py-12">
                 <Spin size="large" />
@@ -202,28 +196,41 @@ export default function MessagesPage() {
     return (
         <>
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
-                <Dropdown
-                    menu={{ items: menuItems, selectable: true, onClick: onMenuClick }}
-                    trigger={["click"]}
-                >
-          <span className="text-brandBlue-darkest text-lg cursor-pointer flex items-center">
-            {currentMode?.name} <DownOutlined className="ml-1" />
-          </span>
-                </Dropdown>
-
-                <div className="flex gap-3">
-                    <Search
-                        allowClear
-                        placeholder="Search messages..."
-                        defaultValue={search}
-                        onSearch={onSearch}
-                        className="w-full md:w-64"
-                    />
-                    <MoreDropdownMenu />
+                <div className="w-full flex justify-between">
+                    <div>
+                        <Dropdown
+                            menu={{ items: menuItems, selectable: true, onClick: onMenuClick }}
+                            trigger={["click"]}
+                        ><span className="text-brandBlue-darkest text-lg cursor-pointer flex items-center">{currentMode?.name} <DownOutlined className="ml-1" /></span>
+                        </Dropdown>
+                    </div>
+                    <div className='block md:hidden'>
+                        <MoreDropdownMenu />
+                    </div>
+                </div>
+                <div className="w-full md:w-1/2 items-center flex gap-3">
+                    <div className="w-full">
+                        <Input
+                            name="search"
+                            placeholder="Search Messeages..."
+                            prefix={<SearchOutlined className="text-gray-400" />}
+                            value={search}
+                            onChange={(e) => {
+                                setSearch(e.target.value);
+                                setPage(1);
+                            }}
+                            allowClear
+                            className="!w-full"
+                        />
+                    </div>
+                    <div className='hidden md:block'>
+                        <MoreDropdownMenu />
+                    </div>
                 </div>
             </div>
 
             <Table<MessageSummary>
+                loading={msgsLoading}
                 columns={columns}
                 dataSource={messages}
                 rowKey="messageId"
@@ -236,6 +243,26 @@ export default function MessagesPage() {
                 onChange={handleTableChange}
                 rowClassName={(r) => (!r.isRead ? "bg-blue-50" : "")}
                 scroll={{ x: true }}
+            />
+            <ConfirmModal
+                visible={deleteModalVisible}
+                title="Delete message?"
+                content="Are you sure you want to delete this message?"
+                okText="Delete"
+                cancelText="Cancel"
+                onConfirm={() => {
+                    if (selectedMessageId !== null) {
+                        del.mutate(selectedMessageId, {
+                            onError: () => toastError("Could not delete"),
+                        });
+                    }
+                    setDeleteModalVisible(false);
+                    setSelectedMessageId(null);
+                }}
+                onCancel={() => {
+                    setDeleteModalVisible(false);
+                    setSelectedMessageId(null);
+                }}
             />
         </>
     );

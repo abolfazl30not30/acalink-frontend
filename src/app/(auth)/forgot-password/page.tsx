@@ -21,7 +21,6 @@ export default function ForgotPassword() {
 
     return (
         <div className="p-5 pb-20 w-full md:w-1/3 bg-white rounded">
-            {/* بالا / ناوبری */}
             <div className="flex justify-between">
                 <div>
                     {step === "email" ? (
@@ -50,7 +49,6 @@ export default function ForgotPassword() {
                 </Link>
             </div>
 
-            {/* لوگو */}
             <div className="flex justify-center">
         <span className="pb-1 font-[500] text-3xl text-brandBlue-darkest border-b-[0.15rem] border-brandOrange-darkest">
           AcaLink
@@ -61,7 +59,6 @@ export default function ForgotPassword() {
                 <p className="text-brandDarkGray text-xl">Forgot password?</p>
             </div>
 
-            {/* مراحل */}
             {step === "email" && (
                 <SendEmailFP
                     onSuccess={(email) => {

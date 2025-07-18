@@ -20,11 +20,11 @@ dayjs.extend(relativeTime);
 
 /* icon helper --------------------------------------------------------- */
 const iconByType: Record<number, ReactElement> = {
-    0: <IoMdPerson />,            // complete profile
-    1: <MdLocalFireDepartment />, // hot match
-    2: <FaCheck />,               // submitted
-    3: <BsFillPersonCheckFill />, // recommended
-    4: <IoEye />,                 // viewed
+    0: <IoMdPerson className="text-brandGray-darkest"/>,            // complete profile
+    1: <MdLocalFireDepartment className="text-brandOrange"/>, // hot match
+    2: <FaCheck className="text-brandGreen"/>,               // submitted
+    3: <BsFillPersonCheckFill className="text-brandOrange"/>, // recommended
+    4: <IoEye className="text-brandGray-darkest"/>,                 // viewed
 };
 
 /* component ----------------------------------------------------------- */
@@ -106,11 +106,7 @@ export default function NotificationsDropdown() {
                 label: (
                     <div className="py-2 px-2 flex gap-3 justify-between">
                         <div className="flex gap-3">
-              <span
-                  className={`w-8 h-8 flex justify-center items-center  p-2 rounded-full ${
-                      n.isRead
-                          ? "bg-brandGray-lightest text-brandGray-darkest"
-                          : "bg-brandBlue text-white"}`}>{iconByType[n.type] ?? <IoMdPerson />}</span>
+                            <span className={`w-8 h-8 flex justify-center items-center  p-2 rounded-full bg-[#FAFAFA] text-[1.5rem]`}>{iconByType[n.type] ?? <IoMdPerson />}</span>
                             <div className="flex flex-col">
                                 <span className="text-brandDarkGray-light">{n.description}</span>
                             </div>

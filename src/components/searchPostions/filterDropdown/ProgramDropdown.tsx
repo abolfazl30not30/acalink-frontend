@@ -7,11 +7,11 @@ import { IoMdArrowDropdown } from "react-icons/io";
 import { useQueryState } from "@/hooks/useQueryState/useQueryState";
 
 const MENU = [
-    { key: "0", label: "Bachelor’s" },
-    { key: "1", label: "Master’s"   },
-    { key: "2", label: "Doctorate"  },
-    { key: "3", label: "Postdoc"    },
-    { key: "4", label: "Other"      },
+    { key: "1", label: "Bachelor’s" },
+    { key: "2", label: "Master’s"   },
+    { key: "4", label: "Doctorate"  },
+    { key: "8", label: "Postdoc"    },
+    { key: "16", label: "Other"      },
 ];
 
 export default function ProgramDropdownDrawer() {
@@ -19,7 +19,6 @@ export default function ProgramDropdownDrawer() {
     const [param, setParam] = useQueryState<string>("Programs");
     const [checked, setChecked] = useState<Record<string, boolean>>({});
 
-    /* initialise or update when URL changes */
     useEffect(() => {
         const map: Record<string, boolean> = {};
         (param ?? "")

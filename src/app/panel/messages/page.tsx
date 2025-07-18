@@ -6,7 +6,7 @@ import MessagesPage from "@/components/panel/messages/MessagesPage";
 export default function messages() {
   return (
     <>
-        <div className="bg-brandBlue-darkest text-white flex justify-center items-center py-5">
+        <div className="px-3 bg-brandBlue-darkest text-white flex justify-center items-center py-5">
             <h2 className="text-2xl font-[500]">Messages</h2>
         </div>
         <div className="p-5 md:p-0 w-full flex justify-center  bg-mainBackground ">

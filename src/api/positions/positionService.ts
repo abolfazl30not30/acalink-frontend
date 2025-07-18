@@ -4,7 +4,7 @@ import type {
     SearchParams,
     BookmarksResponse,
     ReportPositionType,
-    ReportPositionPayload,
+    ReportPositionPayload, Position,
 } from "@/types/types";
 
 /** existing: /api/Position/Search */
@@ -17,6 +17,16 @@ export async function fetchPositions(
     const { data } = await apiClient.get<PositionsResponse>(
         "/api/Position/Search",
         { params }
+    );
+    return data;
+}
+
+export async function fetchPositionParameters(
+    positionId: number
+): Promise<Position> {
+    const { data } = await apiClient.get<Position>(
+        "/api/Position/Get",
+        { params: { positionId } }
     );
     return data;
 }

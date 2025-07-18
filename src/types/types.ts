@@ -314,6 +314,7 @@ export interface MessageThreadItem {
     canReply: boolean;
     content: string;
     file: string | null;
+    senderType:number;
 }
 
 // Message Summary (for GetAll)
@@ -328,6 +329,7 @@ export interface MessageSummary {
     creationDateTime: string;
     isStarred: boolean;
     isRead: boolean;
+    senderType:number;
 }
 
 // Query params for GetAll

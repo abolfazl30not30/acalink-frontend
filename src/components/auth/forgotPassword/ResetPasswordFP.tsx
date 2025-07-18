@@ -51,7 +51,7 @@ export default function ResetPasswordFP({
 
     return (
         <form onSubmit={handleSubmit(onSubmit)}>
-            <div className="mt-8 px-16 space-y-6">
+            <div className="mt-8 px-5 md:px-16 space-y-6">
                 {/* New password */}
                 <div className="space-y-2">
                     <label className="text-brandDarkGray text-sm">New password</label>
