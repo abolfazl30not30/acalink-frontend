@@ -1,10 +1,17 @@
+/* -----------------------------------------------------------
+   src/components/searchPostions/MoreDropdownMenuPosition.tsx
+   ----------------------------------------------------------- */
 "use client";
+
 import React, { useState } from "react";
 import { Dropdown } from "antd";
-import { MdFlag, MdOutlineMoreVert } from "react-icons/md";
 import type { MenuProps } from "antd";
+import { MdFlag, MdOutlineMoreVert } from "react-icons/md";
 import { AiFillDislike } from "react-icons/ai";
 import { IoMdLink } from "react-icons/io";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
+
 import ReportModal from "@/components/searchPostions/reportModal/ReportModal";
 import { useNotInterested } from "@/hooks/positions/positions";
 import { toastSuccess, toastError } from "@/lib/toast";
@@ -15,9 +22,24 @@ interface Props {
 
 const MoreDropdownMenuPosition: React.FC<Props> = ({ positionId }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
+
+
+    const { status } = useSession();
+    const isAuth = status === "authenticated";
+
+    const router = useRouter();
+
     const notInterested = useNotInterested();
 
+    /* ---------- handlers ---------- */
+    const ensureAuth = () => {
+        if (isAuth) return true;
+        router.push(`/sign-in`);
+        return false;
+    };
+
     const onNotInterested = () => {
+        if (!ensureAuth()) return;
         notInterested.mutate(positionId, {
             onSuccess: () => toastSuccess("Marked as not interested"),
             onError: () => toastError("Could not mark not interested"),
@@ -25,6 +47,7 @@ const MoreDropdownMenuPosition: React.FC<Props> = ({ positionId }) => {
     };
 
     const onReportPosition = () => {
+        if (!ensureAuth()) return;
         setIsModalOpen(true);
     };
 
@@ -37,9 +60,11 @@ const MoreDropdownMenuPosition: React.FC<Props> = ({ positionId }) => {
         }
     };
 
+    /* ---------- menu items ---------- */
     const items: MenuProps["items"] = [
         {
             key: "notInterested",
+            disabled: !isAuth,
             label: (
                 <div className="flex items-center gap-2">
                     <AiFillDislike className="text-brandGray" />
@@ -50,6 +75,7 @@ const MoreDropdownMenuPosition: React.FC<Props> = ({ positionId }) => {
         },
         {
             key: "reportPosition",
+            disabled: !isAuth,
             label: (
                 <div className="flex items-center gap-2">
                     <MdFlag className="text-brandGray" />
@@ -70,6 +96,7 @@ const MoreDropdownMenuPosition: React.FC<Props> = ({ positionId }) => {
         },
     ];
 
+    /* ---------- render ---------- */
     return (
         <>
             <Dropdown menu={{ items }} trigger={["click"]}>
@@ -77,11 +104,14 @@ const MoreDropdownMenuPosition: React.FC<Props> = ({ positionId }) => {
                     <MdOutlineMoreVert />
                 </button>
             </Dropdown>
-            <ReportModal
-                positionId={positionId}
-                isModalOpen={isModalOpen}
-                setIsModalOpen={setIsModalOpen}
-            />
+
+            {isAuth && (
+                <ReportModal
+                    positionId={positionId}
+                    isModalOpen={isModalOpen}
+                    setIsModalOpen={setIsModalOpen}
+                />
+            )}
         </>
     );
 };

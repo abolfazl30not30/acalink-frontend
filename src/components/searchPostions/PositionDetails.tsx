@@ -16,7 +16,7 @@ import {useSession} from "next-auth/react";
 import {useIsBookmark, useToggleBookmark,} from "@/hooks/positions/positions";
 import Link from "next/link";
 import {IoMdArrowRoundBack} from "react-icons/io";
-import {usePathname} from "next/navigation";
+import {usePathname, useRouter} from "next/navigation";
 
 const formatDate = (iso: string): string => {
     const d = new Date(iso);
@@ -41,12 +41,11 @@ const PositionDetails: React.FC<{ data: Position }> = ({data}) => {
         hasFund,
         professorName,
     } = data;
+    const {status} = useSession();
+    const router = useRouter();
 
     const [applyOpen, setApplyOpen] = useState(false);
-    const {data: alreadyApplied, isLoading: applyLoading} =
-        useHasApplied(positionId);
-
-    const {status} = useSession();
+    const {data: alreadyApplied, isLoading: applyLoading} = useHasApplied(positionId,status === "authenticated");
 
     const {
         data: isBookmarked,
@@ -58,9 +57,20 @@ const PositionDetails: React.FC<{ data: Position }> = ({data}) => {
     const handleToggle = () => {
         toggle.mutate(positionId);
     };
-    const pathname = usePathname()
 
+    const pathname = usePathname()
     const hasId = /^\/panel\/applications-history\/[^/]+$/.test(pathname);
+
+    const handleApplyClick = () => {
+        if (status !== "authenticated") {
+            router.push(
+                `/sign-in`
+            );
+            return;
+        }
+        /* logged in */
+        setApplyOpen(true);
+    };
     return (
         <>
             {
@@ -159,12 +169,12 @@ const PositionDetails: React.FC<{ data: Position }> = ({data}) => {
                             size="large"
                             type="primary"
                             className="!px-5"
-                            loading={applyLoading}
-                            disabled={alreadyApplied}
-                            onClick={() => setApplyOpen(true)}
+                            loading={status === "authenticated" && applyLoading}
+                            disabled={status === "authenticated" && alreadyApplied}
+                            onClick={handleApplyClick}
                         >
-                            {!alreadyApplied && <IoSend/>}
-                            <span>{alreadyApplied ? "Applied" : "Apply"}</span>
+                            {status === "authenticated" && !alreadyApplied && <IoSend />}
+                            <span>{status !== "authenticated" ? "Sign in to apply" : alreadyApplied ? "Applied" : "Apply"}</span>
                         </Button>
                     </div>
                 </div>
@@ -189,11 +199,13 @@ const PositionDetails: React.FC<{ data: Position }> = ({data}) => {
                 </div>
             </div>
 
-            <PositionApplyModal
-                open={applyOpen}
-                onClose={() => setApplyOpen(false)}
-                positionId={positionId}
-            />
+            {status === "authenticated" && (
+                <PositionApplyModal
+                    open={applyOpen}
+                    onClose={() => setApplyOpen(false)}
+                    positionId={positionId}
+                />
+            )}
         </>
     );
 };
