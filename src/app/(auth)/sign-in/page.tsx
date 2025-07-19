@@ -21,8 +21,8 @@ const formSchema = yup.object({
 type FormValues = yup.InferType<typeof formSchema>;
 
 export default function Auth() {
-    const [loading, setLoading] = useState(false);          // برای لاگین با رمز
-    const [googleLoading, setGoogleLoading] = useState(false); // برای Google
+    const [loading, setLoading] = useState(false);
+    const [googleLoading, setGoogleLoading] = useState(false);
     const router = useRouter();
 
     const {
@@ -34,7 +34,6 @@ export default function Auth() {
         defaultValues: { remember: false },
     });
 
-    /* ——— login with email/password ——— */
     const onSubmit = async (data: FormValues) => {
         try {
             setLoading(true);
@@ -49,6 +48,7 @@ export default function Auth() {
             toastSuccess("Welcome!");
             router.replace("/");
         } catch (err: any) {
+            console.log(err.message)
             toastError(err.message);
             setLoading(false);
         }

@@ -32,11 +32,11 @@ export function useGetPositionApplyDocumentTypes() {
     });
 }
 
-export function useHasApplied(positionId?: number) {
+export function useHasApplied(positionId?: number,enabled = true) {
     return useQuery<boolean,Error>({
         queryKey: ["hasApplied", positionId],
         queryFn: () => hasApplied(positionId as number),
-        enabled: typeof positionId === "number",
+        enabled: typeof positionId === "number" && enabled,
         staleTime: 5 * 60 * 1000,
     });
 }

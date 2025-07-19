@@ -10,7 +10,6 @@ const handler = NextAuth({
         GoogleProvider({
             clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
             clientSecret: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_SECRET!,
-
             authorization: {
                 url: "https://accounts.google.com/o/oauth2/v2/auth",
                 params: {
@@ -113,8 +112,7 @@ const handler = NextAuth({
             return session;
         },
     },
-
-    secret:process.env.NEXT_PUBLIC_NEXTAUTH_SECRET,
+    secret:process.env.NEXTAUTH_SECRET,
     pages: {signIn: "/sign-in"},
 
     session: {strategy: "jwt"},
