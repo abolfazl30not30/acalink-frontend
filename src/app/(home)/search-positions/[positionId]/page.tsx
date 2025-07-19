@@ -1,4 +1,4 @@
-// app/search-positions/[positionId]/page.tsx
+
 import React from "react";
 import PositionDetails from "@/components/searchPostions/PositionDetails";
 

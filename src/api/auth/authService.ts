@@ -5,12 +5,11 @@ import type {
     ConfirmEmailParams,
 } from "@/types/types";
 
-/** ثبت‌نام کاربر (ایجاد حساب) */
+
 export async function registerUser(payload: RegisterPayload): Promise<void> {
     await apiClient.post("/api/Auth/Register", payload);
 }
 
-/** ارسال مجدد یا اولیهٔ کد تأیید به ایمیل */
 export async function sendConfirmationEmail(
     payload: SendConfirmationEmailPayload,
 ): Promise<void> {
