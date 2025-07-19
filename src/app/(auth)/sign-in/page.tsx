@@ -48,6 +48,7 @@ export default function Auth() {
             toastSuccess("Welcome!");
             router.replace("/");
         } catch (err: any) {
+            console.log(err.message)
             toastError(err.message);
             setLoading(false);
         }
